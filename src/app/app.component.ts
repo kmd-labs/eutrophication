@@ -25,7 +25,6 @@ import { BalticStateService, View } from './baltic/baltic-state.service';
 import { BalticDockComponent } from './baltic/baltic-dock.component';
 import { BalticMapComponent } from './baltic/baltic-map.component';
 import { bindDetailPopup } from './baltic/detail-card.component';
-import { DistPanelComponent } from './baltic/dist-panel.component';
 import { IntroComponent } from './baltic/intro.component';
 import { SourcesComponent } from './baltic/sources.component';
 
@@ -44,7 +43,6 @@ import { SourcesComponent } from './baltic/sources.component';
     TooltipDirective,
     BalticDockComponent,
     BalticMapComponent,
-    DistPanelComponent,
     IntroComponent
   ],
   templateUrl: './app.component.html',

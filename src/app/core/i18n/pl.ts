@@ -90,9 +90,6 @@ export const PL: Dict = {
   belowT: 'poniżej progu',
   aboveT: 'powyżej progu',
   holasNote: 'Ocena HOLAS 3 to jedna wartość na jednostkę za cały okres 2016–2021, więc ten widok nie ma osi czasu. Zmianę w czasie pokazuje widok „Dopływ biogenów 1995–2023”.',
-  distInputs: 'Cały Bałtyk',
-  distHolas: 'Klasy EQRS',
-  kpiGood: 'jednostek osiąga dobry stan',
   fields: {
     eqrs: 'EQRS',
     er: 'ER',

@@ -90,9 +90,6 @@ export const EN: Dict = {
   belowT: 'below threshold',
   aboveT: 'above threshold',
   holasNote: 'The HOLAS 3 assessment is one value per unit for 2016–2021, so this view has no time axis. Change over time is shown in the “Nutrient inputs 1995–2023” view.',
-  distInputs: 'Baltic Sea',
-  distHolas: 'EQRS classes',
-  kpiGood: 'units in good status',
   fields: {
     eqrs: 'EQRS',
     er: 'ER',

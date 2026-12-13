@@ -47,9 +47,6 @@ export interface Dict {
   belowT: string;
   aboveT: string;
   holasNote: string;
-  distInputs: string;
-  distHolas: string;
-  kpiGood: string;
   fields: { eqrs: string; er: string; es: string; et: string; tc: string; nobs: string; period: string; months: string; depth: string };
   bfields: { value: string; ref: string; chg: string; water: string; air: string; flow: string };
   achieve: string;
