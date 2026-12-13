@@ -24,6 +24,7 @@
     z-index: 120;
 
     .header__settings,
+    .header__sources,
     .header__view {
       opacity: 0;
       visibility: hidden;
@@ -41,6 +42,7 @@
   }
 
   &__settings,
+  &__sources,
   &__view {
     @include header-pill;
     transition: opacity transition("fast"), visibility transition("fast");
@@ -53,6 +55,7 @@
   @include respond-to("mobile") {
     &:not(.header--popup-open):has(::ng-deep .header__brand--expanded) {
       .header__settings,
+    .header__sources,
       .header__view {
         opacity: 0;
         visibility: hidden;
@@ -68,6 +71,7 @@
   @include respond-to("mobile-landscape") {
     &:not(.header--popup-open):has(::ng-deep .header__brand--expanded) {
       .header__settings,
+    .header__sources,
       .header__view {
         opacity: 1;
         visibility: visible;
@@ -89,13 +93,14 @@
   right: var(--dock-offset-x, 16px);
   display: flex;
   align-items: stretch;
+  justify-content: center;
   gap: var(--dock-gap, 16px);
   pointer-events: none;
   z-index: 20;
 
   > * { pointer-events: auto; }
 
-  @include respond-to("tablet") { flex-direction: column; }
+  @include respond-to("tablet") { flex-direction: column; align-items: center; }
 }
 
 // Header and dock stay out of the way while the intro plays.

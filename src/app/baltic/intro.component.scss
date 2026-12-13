@@ -15,8 +15,10 @@ $scrim: var(--entry-scrim, 245, 247, 251);
   &:focus, &:focus-visible { outline: none; }
   // crossfade with the splash fading out underneath (the dialog sits in the top layer above it)
   @media (prefers-reduced-motion: no-preference) { animation: entry-in 0.62s ease both; }
-  --tint-N: rgba(16, 185, 129, 0.1); --tint-P: rgba(14, 165, 233, 0.1);
-  --glass-sheen: rgba(255, 255, 255, 0.22); --glass-edge: rgba(255, 255, 255, 0.35);
+  // all theme-aware tokens: sheen mixes the solid panel colour (white in light, midnight in dark), so it never brightens the dark UI
+  --tint-N: color-mix(in srgb, #{color("success")} calc(#{opacity("semi-faint")} * 100%), transparent);
+  --tint-P: color-mix(in srgb, #{color("info")} calc(#{opacity("semi-faint")} * 100%), transparent);
+  --glass-sheen: color-mix(in srgb, #{color("panel-bg-solid")} calc(#{opacity("faint")} * 100%), transparent);
   &.is-leaving .halves { opacity: 0; pointer-events: none; }
   &.is-leaving .entry__bar, &.is-leaving .entry__divider, &.is-leaving .entry__title { opacity: 0; }
   &__bar {
@@ -28,8 +30,10 @@ $scrim: var(--entry-scrim, 245, 247, 251);
   &__logo { height: 20px; width: auto; display: block; }
   &__divider {
     position: absolute; top: 0; bottom: 0; left: var(--split, 50%); z-index: 3; width: 1px; pointer-events: none;
-    background: linear-gradient(to bottom, transparent, rgba(211, 116, 0, 0.9) 30%, rgba(2, 132, 199, 0.9) 70%, transparent);
-    box-shadow: 0 0 10px rgba(211, 116, 0, 0.35); transition: left 0.8s $ease, opacity 0.4s ease;
+    background: linear-gradient(to bottom, transparent,
+      color-mix(in srgb, #{color("accent")} calc(#{opacity("strong")} * 100%), transparent) 30%,
+      color-mix(in srgb, #{color("info")} calc(#{opacity("strong")} * 100%), transparent) 70%, transparent);
+    box-shadow: 0 0 10px #{color("accent-glow")}; transition: left 0.8s $ease, opacity 0.4s ease;
   }
   &__title {
     position: absolute; left: 50%; top: 35%; transform: translate(-50%, -50%); z-index: 4; text-align: center;
@@ -47,7 +51,6 @@ $scrim: var(--entry-scrim, 245, 247, 251);
   }
   @include respond-to("mobile") { &__bar { padding: 14px 12px; } }
 }
-:root[data-theme="dark"] .entry { --tint-N: rgba(16, 185, 129, 0.13); --tint-P: rgba(14, 165, 233, 0.13); --glass-sheen: rgba(255, 255, 255, 0.05); --glass-edge: transparent; }
 
 .halves { position: absolute; inset: 0; z-index: 2; transition: opacity 0.6s ease; }
 .half {
@@ -62,16 +65,19 @@ $scrim: var(--entry-scrim, 245, 247, 251);
   &::before { opacity: 0.9; } // no backdrop-filter: re-filtering the moving map every frame halved the intro frame rate
   &--N::before { background-color: var(--tint-N); }
   &--P::before { background-color: var(--tint-P); }
-  &::after { background: linear-gradient(to bottom, var(--glass-sheen), transparent 38%); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+  &::after { background: linear-gradient(to bottom, var(--glass-sheen), transparent 38%); }
   &:hover::before, &:focus-visible::before { opacity: 1; }
   &:focus-visible { outline: none; }
   &:focus-visible .half__cta { outline: 2px solid color("accent"); outline-offset: 3px; }
   &:hover .half__cta, &:focus-visible .half__cta { background: color("text-bright"); color: color("bg-deep"); }
   &:hover .half__cta lucide-icon { transform: translateX(3px); }
 }
-.entry--lean-N .half--P, .entry--lean-P .half--N { background-color: rgba($scrim, 0.42); }
+// the half not hovered fades toward the page background: lighter in light mode, darker in dark mode
+.entry--lean-N .half--P, .entry--lean-P .half--N { background-color: color-mix(in srgb, #{color("bg-deep")} calc(#{opacity("strong")} * 100%), transparent); }
+.half__body { transition: opacity 0.4s ease; }
+.entry--lean-N .half--P .half__body, .entry--lean-P .half--N .half__body { opacity: opacity("muted"); }
 .half__body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; max-width: 440px; @include respond-to("mobile") { max-width: calc(50vw - 28px); } }
-.half__name { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; color: color("text-bright"); @include respond-to("mobile") { font-size: clamp(2rem, 10vw, 2.75rem); } }
+.half__name { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; color: color("text-bright"); @include respond-to("mobile") { font-size: clamp(1.25rem, 7vw, 2.25rem); } }
 .half__note { margin-top: 2px; font-size: font-size("md"); line-height: 1.5; color: color("text-note"); @include respond-to("mobile") { display: none; } }
 .half__short { display: none; font-size: font-size("sm"); color: color("text-note"); @include respond-to("mobile") { display: block; } }
 .cta-range { @include respond-to("mobile") { display: none; } }

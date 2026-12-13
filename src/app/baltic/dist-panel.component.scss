@@ -1,6 +1,6 @@
 @use "variables" as *;
 
-:host { display: flex; flex: none; @include respond-to("mobile") { display: none; } }
+:host { display: flex; flex: none; @include respond-to("tablet") { display: none; } } // desktop only: never stacks under the dock
 
 .dist {
   width: 300px;
@@ -11,8 +11,6 @@
   gap: 8px;
   box-sizing: border-box;
 
-  @include respond-to("tablet") { width: auto; }
-  @include respond-to("mobile") { display: none; }
 
   &__title { font-size: font-size("xs"); font-weight: 600; color: color("text-bright"); }
   &__kpi { font-family: var(--font-family-mono); font-size: font-size("xl"); color: color("text-bright"); line-height: 1; }

@@ -1,79 +1,98 @@
 @let T = i18n.t();
 <section class="dock glass-panel" [attr.aria-label]="T.slider">
   <div class="dock__top">
-    @if (st.isInputs()) {
-      <div class="dock__transport">
-        <app-button variant="ghost" [iconOnly]="true" [ariaLabel]="T.prev" [titleText]="T.prev" (btnClick)="step(-1)">
-          <lucide-icon [img]="icons.prev" [size]="16"></lucide-icon>
-        </app-button>
-        <app-button variant="play" [iconOnly]="true" [active]="st.playing()" [ariaLabel]="st.playing() ? T.pause : T.play" [titleText]="st.playing() ? T.pause : T.play" (btnClick)="st.togglePlay()">
-          <lucide-icon [img]="st.playing() ? icons.pause : icons.play" [size]="16"></lucide-icon>
-        </app-button>
-        <app-button variant="ghost" [iconOnly]="true" [ariaLabel]="T.next" [titleText]="T.next" (btnClick)="step(1)">
-          <lucide-icon [img]="icons.next" [size]="16"></lucide-icon>
-        </app-button>
-      </div>
-    }
     <app-switcher size="md" [ariaLabel]="T.indLabel" [options]="indOptions()" [value]="st.ind()" (valueChange)="st.setInd($any($event))"></app-switcher>
-    <span class="dock__frame">{{ frameLabel() }}</span>
-    <app-badge [text]="st.isInputs() ? T.badgeInputs : T.badgeReal" [backgroundColor]="OK"></app-badge>
-    <div class="dock__layers">
-      @for (l of layerToggles(); track l.k) {
-        <app-toggle size="sm" [label]="l.label" [swatchColor]="l.color" [checked]="st.layers()[l.k]" [disabled]="l.disabled"
-          [tooltipText]="l.tip" (checkedChange)="st.toggleLayer(l.k)"></app-toggle>
-      }
-    </div>
     <span class="dock__spacer"></span>
-    <span class="dock__title">{{ st.isInputs() ? T.clickBasin : T.clickUnit }}</span>
+    @if (!st.isInputs()) { <ng-container [ngTemplateOutlet]="tools"></ng-container> }
   </div>
 
   @if (st.isInputs()) {
     <app-timeline-slider [min]="0" [max]="data.NY - 1" [step]="1" [value]="st.yi()" [markers]="markers()"
-      [ariaLabel]="T.slider" (valueChange)="onSlide($event)" (markerClick)="onMarker($event)"></app-timeline-slider>
+      [trackGradient]="trackGradient()" [ariaLabel]="T.slider" (valueChange)="onSlide($event)" (markerClick)="onMarker($event)">
+    </app-timeline-slider>
   } @else {
     <div class="dock__note">{{ T.holasNote }}</div>
   }
 
-  <div class="dock__bottom">
-    <div class="legend">
-      @let lg = legend();
-      @if (lg.kind === 'classes') {
-        <span class="legend__title">{{ T.legendEqrs }}</span>
-        @for (c of lg.items; track c.k) {
-          <span class="legend__item"><span class="sw" [style.background]="c.color"></span>{{ T.classes[c.k] }}</span>
-        }
-      } @else {
-        <span class="legend__title">{{ st.isInputs() ? T.legendInputs : T.legendEr }}</span>
-        <div class="legend__ramp">
-          <div class="legend__ends">
-            <span>← {{ st.isInputs() ? T.less : T.belowT }}</span><span>{{ st.isInputs() ? T.more : T.aboveT }} →</span>
-          </div>
-          <div class="legend__bar" [style.background]="lg.gradient"></div>
-          <div class="legend__ticks">@for (x of lg.ticks; track $index) { <span>{{ x }}</span> }</div>
-        </div>
-        @if (st.view() === 'er') {
-          <span class="legend__item"><span class="sw sw--na2"></span>{{ T.noER }}</span>
-        }
-        @if (st.isInputs() && st.comp() === 'air' && st.ind() === 'P') {
-          <span class="legend__item legend__item--note">{{ T.airConstP }}</span>
-        }
-      }
-      @if (!st.isInputs()) {
-        <span class="legend__item"><span class="sw sw--na"></span>{{ T.notAssessed }}</span>
+  <div class="dock__options" [class.dock__options--stacked]="!st.isInputs()">
+    <div class="dock__map-layers" role="group" [attr.aria-label]="T.layerSecMap">
+      @for (l of layerToggles(); track l.k) {
+        <app-button variant="toggle" size="sm" [active]="st.layers()[l.k]" [disabled]="l.disabled" [titleText]="l.tip" (btnClick)="st.toggleLayer(l.k)">
+          <span class="dock__layer-dot" [style.background]="l.color" aria-hidden="true"></span>
+          <span>{{ l.label }}</span>
+        </app-button>
       }
     </div>
-    <span class="dock__spacer"></span>
-    @if (st.isInputs()) {
-      <app-switcher [ariaLabel]="T.indLabel" [options]="compOptions()" [value]="st.comp()" (valueChange)="onComp($event)"></app-switcher>
-    } @else {
-      <app-switcher [ariaLabel]="T.scope.all" [options]="scopeOptions()" [value]="st.scope()" (valueChange)="onScope($event)"></app-switcher>
+    @if (!st.isInputs()) {
+      <div class="dock__rule" aria-hidden="true"></div>
+      <app-switcher size="sm" [fullWidth]="true" [ariaLabel]="T.layerSecScope" [options]="scopeOptions()" [value]="st.scope()" (valueChange)="onScope($event)"></app-switcher>
     }
+    @if (st.isInputs()) { <ng-container [ngTemplateOutlet]="tools"></ng-container> }
+  </div>
+</section>
+
+<!-- Scale + Glossary: options row in the inputs view, top row in status views -->
+<ng-template #tools>
+    <div class="dock__group dock__tools">
+      <app-dropdown class="dock__layers-dropdown" direction="up" align="right" [icon]="icons.scale" [label]="T.layerSecScale" [ariaLabel]="T.layerSecScale">
+        <div class="dock__layers-content">
+          <div class="dock__layers-section">
+            <span class="dock__layers-title">{{ T.layerSecScale }}</span>
+          <div class="legend">
+            @let lg = legend();
+            @if (lg.kind === 'classes') {
+              <span class="legend__title">{{ T.legendEqrs }}</span>
+              @for (c of lg.items; track c.k) {
+                <span class="legend__item"><span class="sw" [style.background]="c.color"></span>{{ T.classes[c.k] }}</span>
+              }
+            } @else {
+              @if (!st.isInputs()) { <span class="legend__title">{{ T.legendEr }}</span> }
+              <div class="legend__ramp">
+                <div class="legend__ends">
+                  <span>← {{ st.isInputs() ? T.less : T.belowT }}</span><span>{{ st.isInputs() ? T.more : T.aboveT }} →</span>
+                </div>
+                <div class="legend__bar" [style.background]="lg.gradient"></div>
+                <div class="legend__ticks">@for (x of lg.ticks; track $index) { <span>{{ x }}</span> }</div>
+              </div>
+              @if (st.view() === 'er') {
+                <span class="legend__item"><span class="sw sw--na2"></span>{{ T.noER }}</span>
+              }
+              @if (st.isInputs() && st.comp() === 'air' && st.ind() === 'P') {
+                <span class="legend__item legend__item--note">{{ T.airConstP }}</span>
+              }
+            }
+            @if (!st.isInputs()) {
+              <span class="legend__item"><span class="sw sw--na"></span>{{ T.notAssessed }}</span>
+            }
+          </div>
+          </div>
+          @if (st.isInputs()) {
+            <div class="dock__layers-divider" aria-hidden="true"></div>
+            <div class="dock__layers-section">
+              <span class="dock__layers-title">{{ T.layerSecComp }}</span>
+              <div class="dock__comp" role="radiogroup" [attr.aria-label]="T.layerSecComp">
+                @for (o of compOptions(); track o.value) {
+                  <button type="button" class="dock__comp-item" role="radio" [class.is-active]="st.comp() === o.value"
+                    [attr.aria-checked]="st.comp() === o.value" (click)="onComp(o.value)">
+                    <span class="dock__comp-name">{{ o.label }}</span>
+                    <span class="dock__comp-desc">{{ o.tooltip }}</span>
+                  </button>
+                }
+              </div>
+              @if (st.comp() === 'air' && st.ind() === 'P') {
+                <p class="dock__layers-note">{{ T.airConstP }}</p>
+              }
+            </div>
+          }
+        </div>
+      </app-dropdown>
+    </div>
+</ng-template>
+
+@if (st.viewChanged() && st.phase() === 'off') {
+  <div class="recenter glass-panel">
     <app-button variant="ghost" [iconOnly]="true" [ariaLabel]="T.reset" [titleText]="T.reset" (btnClick)="st.resetZoom.update(n => n + 1)">
       <lucide-icon [img]="icons.reset" [size]="16"></lucide-icon>
     </app-button>
-    <app-button variant="ghost" (btnClick)="openGlossary()">
-      <lucide-icon [img]="icons.book" [size]="15"></lucide-icon>
-      <span>{{ T.glossary }}</span>
-    </app-button>
   </div>
-</section>
+}

@@ -18,8 +18,8 @@ export const EN: Dict = {
   loadFail: 'Could not load the geometry.',
   appName: 'Pressure on the Baltic',
   ind: {
-    N: 'Nitrogen (TN)',
-    P: 'Phosphorus (TP)'
+    N: 'Nitrogen',
+    P: 'Phosphorus'
   },
   indLong: {
     N: 'Total nitrogen',
@@ -27,10 +27,6 @@ export const EN: Dict = {
   },
   indLabel: 'Indicator',
   reset: 'Re-centre map',
-  prev: 'Previous year',
-  next: 'Next year',
-  play: 'Play',
-  pause: 'Pause',
   slider: 'Year',
   views: {
     inputs: [
@@ -78,7 +74,6 @@ export const EN: Dict = {
   refPeriod: 'ref. period 1997–2003',
   vsRef: 'vs 1997–2003',
   tpy: 't/yr',
-  legendInputs: 'Input change vs 1997–2003',
   less: 'less',
   more: 'more',
   classes: {
@@ -98,8 +93,6 @@ export const EN: Dict = {
   distInputs: 'Baltic Sea',
   distHolas: 'EQRS classes',
   kpiGood: 'units in good status',
-  clickBasin: 'Click a basin to see its series',
-  clickUnit: 'Click a unit to see details',
   fields: {
     eqrs: 'EQRS',
     er: 'ER',
@@ -128,7 +121,7 @@ export const EN: Dict = {
   seriesTitle: 'Series 1995–2023',
   actualNote: 'The waterborne / atmospheric split and its percentages use actual values (the sheet gives no split for normalized data).',
   search: 'Search glossary…',
-  popTitle: 'Glossary & data sources',
+  popTitle: 'Data sources & glossary',
   gInputsH: 'Nutrient inputs (1995–2023)',
   gInputs: 'Annual load of nitrogen and phosphorus reaching the 7 Baltic basins, in tonnes per year: waterborne (rivers and direct point sources) plus atmospheric deposition. <b>Normalized</b> input is corrected for flow and weather variability, so it shows the trend better than actual values. The map colour is the change versus the mean of the <b>1997–2003</b> reference period (the HELCOM Baltic Sea Action Plan reference).',
   gFixH: 'Data note (1995–2023 edition)',
@@ -140,9 +133,6 @@ export const EN: Dict = {
   classHead: 'EQRS classes',
   classText: 'High ≥ 0.8 · Good 0.6–0.8 · Moderate 0.4–0.6 · Poor 0.2–0.4 · Bad < 0.2. Target achieved at EQRS ≥ 0.6.',
   attrHead: 'HOLAS 3 attributes',
-  srcHead: 'Sources & licence',
-  src1: 'Nutrient inputs: HELCOM core indicator on nutrient inputs dataset 1995–2023 (BNI Stockholm University, DCE Aarhus University, RedCore DG).',
-  src2: 'Eutrophication status: HELCOM HOLAS 3 Dataset (2023), CC-BY:',
   gloss: {
     ES: 'Eutrophication status (mean concentration)',
     ET: 'Eutrophication target / threshold',
@@ -190,10 +180,15 @@ export const EN: Dict = {
   entrySub: 'Nitrogen and phosphorus inputs, data up to {y}, compared with the <span class="nw">1997–2003</span> reference period<br>Interactive geovisualization based on HELCOM data',
   entryCta: 'See the change',
   skip: 'Skip',
+  showDetails: 'Show details',
   introCap: {
     N: 'Nitrogen input · normalized',
     P: 'Phosphorus input · normalized'
   },
+  layerSecScale: 'Scale',
+  layerSecComp: 'Data component',
+  layerSecMap: 'Map layers',
+  layerSecScope: 'Scope',
   layerCatch: 'Catchments',
   layerRivers: 'Rivers',
   loadingCatch: 'loading catchments and rivers…',
@@ -229,5 +224,28 @@ export const EN: Dict = {
     Ukraina: 'Ukraine',
     'Słowacja': 'Slovakia',
     Czechy: 'Czechia'
+  },
+  sources: {
+    title: 'Data sources',
+    intro: 'The app shows HELCOM data on nutrient inputs (1995–2023) and the HOLAS 3 eutrophication status (2016–2021), with HydroSHEDS catchments and rivers as reference layers.',
+    dataH: 'Data used',
+    rows: [
+      { layer: 'Nutrient inputs N and P, river flow', dataset: 'HELCOM core indicator: Inputs of nutrients (N and P) to the sub-basins 1995–2023, data sheet', provider: 'HELCOM; PLC data (DCE Aarhus University, BNI Stockholm University); EMEP MSC-W deposition', period: '1995–2023' },
+      { layer: 'Eutrophication status N and P', dataset: 'HELCOM HOLAS 3 Dataset (2023), Total Nitrogen and Total Phosphorus indicators', provider: 'HELCOM, CC-BY licence', period: 'assessment 2016–2021' },
+      { layer: 'Assessment units', dataset: 'HELCOM HOLAS 3 assessment units, level 4b (simplified overview and full geometry)', provider: 'HELCOM', period: '—' },
+      { layer: 'River catchments', dataset: 'HydroBASINS v1c via the kmd-labs/watershed project', provider: 'WWF HydroSHEDS (Lehner and Grill 2013)', period: '—' },
+      { layer: 'River network', dataset: 'HydroRIVERS v1.0; WaterGAP mean flows', provider: 'WWF HydroSHEDS', period: '1971–2000' }
+    ],
+    readH: 'How to read the numbers',
+    read: 'The app shows each year\'s change against the 1997–2003 mean (2023, Baltic-wide: N −12.6%, P −36.9%). HELCOM\'s official figures are trend-based (N −11%, P −33%) and are the ones to cite.',
+    refsH: 'References',
+    refs: [
+      'HELCOM (2026). Inputs of nutrients (nitrogen and phosphorus) to the sub-basins 1995–2023. HELCOM core indicator report. Authors: L. M. Svendsen, B. Gustafsson, S. E. Larsen, with the support of HELCOM EG RedCore.',
+      'Larsen, S. E. and Svendsen, L. M. (2013). Statistical aspects in relation to Baltic Sea Pollution Load Compilation. Task 1 under HELCOM PLC-6. DCE Technical Report No. 33.',
+      'Larsen, S. E. and Svendsen, L. M. (2021). Statistical aspects in relation to Baltic Sea Pollution Load Compilation. Task under HELCOM PLC-8 project. DCE Technical Report No. 224.',
+      'HELCOM (2026). HELCOM Eutrophication Assessment Manual. B. Heyden, W. Leujak.',
+      'HELCOM (2023). HOLAS 3 Dataset, Total Nitrogen and Total Phosphorus indicators, CC-BY.',
+      'Lehner, B. and Grill, G. (2013). Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. Hydrological Processes 27(15). HydroSHEDS: HydroBASINS v1c, HydroRIVERS v1.0.'
+    ]
   }
 };

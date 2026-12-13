@@ -1,23 +1,16 @@
 @let T = i18n.t();
 @if (basin(); as b) {
-  <aside class="detail glass-panel" aria-live="polite">
-    <div class="detail__head">
-      <div class="detail__title">
-        <div class="detail__name">{{ T.basins[b.id] }}</div>
-        <div class="detail__meta">{{ b.id }} · {{ T.compLong[b.comp] }}</div>
-      </div>
-      <app-button variant="ghost" size="sm" [iconOnly]="true" [ariaLabel]="T.close" (btnClick)="st.clearSelection()">
-        <lucide-icon [img]="closeIcon" [size]="14"></lucide-icon>
-      </app-button>
-    </div>
+  <div aria-live="polite">
     <div class="detail__badges">
       <app-badge [text]="T.badgeInputs" [backgroundColor]="OK"></app-badge>
       <app-badge [text]="'' + b.year" [backgroundColor]="NEUTRAL"></app-badge>
     </div>
-    <div class="detail__section">{{ T.indLong[b.nut] }} · {{ T.seriesTitle }}</div>
-    <app-series-chart [nut]="b.nut" [comp]="b.comp" [basin]="b.id" [height]="140"></app-series-chart>
+    <app-card variant="inset" padding="sm" class="detail__chart">
+      <div class="detail__section">{{ T.indLong[b.nut] }} · {{ T.seriesTitle }}</div>
+      <app-series-chart [nut]="b.nut" [comp]="b.comp" [basin]="b.id" [height]="140"></app-series-chart>
+    </app-card>
     <dl class="detail__grid">
-      @for (r of b.rows; track r[0]) { <dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd> }
+      @for (r of b.rows; track r[0]) { <div class="detail__row"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div> }
     </dl>
     @if (b.comp === 'norm') { <div class="detail__note">{{ T.actualNote }}</div> }
     <div class="detail__section">{{ T.compareI }}</div>
@@ -31,18 +24,9 @@
         </button>
       }
     </div>
-  </aside>
+  </div>
 } @else if (unit(); as u) {
-  <aside class="detail glass-panel" aria-live="polite">
-    <div class="detail__head">
-      <div class="detail__title">
-        <div class="detail__name">{{ u.u.n }}</div>
-        <div class="detail__meta">{{ u.u.id }} · {{ u.country }} · {{ u.u.b }}</div>
-      </div>
-      <app-button variant="ghost" size="sm" [iconOnly]="true" [ariaLabel]="T.close" (btnClick)="st.clearSelection()">
-        <lucide-icon [img]="closeIcon" [size]="14"></lucide-icon>
-      </app-button>
-    </div>
+  <div aria-live="polite">
     <div class="detail__badges">
       <app-badge [text]="u.status.t" [backgroundColor]="u.status.c"></app-badge>
       <app-badge [text]="u.u.os ? T.openSea : T.coastal" [backgroundColor]="NEUTRAL"></app-badge>
@@ -63,8 +47,8 @@
     </div>
     @if (u.rows.length) {
       <dl class="detail__grid">
-        @for (r of u.rows; track r[0]) { <dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd> }
+        @for (r of u.rows; track r[0]) { <div class="detail__row"><dt>{{ r[0] }}</dt><dd>{{ r[1] }}</dd></div> }
       </dl>
     }
-  </aside>
+  </div>
 }

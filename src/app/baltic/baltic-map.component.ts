@@ -1,5 +1,7 @@
+import { isAtMost } from '@kmd/design-system/utils/breakpoints';
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { AfterViewInit, Component, ElementRef, HostListener, OnDestroy, ViewEncapsulation, effect, inject, signal, untracked } from '@angular/core';
+import { DomSanitizer } from '@angular/platform-browser';
 import * as d3 from 'd3';
 import { feature, merge } from 'topojson-client';
 import { SplashService, TooltipService } from '@kmd/design-system';
@@ -79,7 +81,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   private prev: any = {};
   private ro?: ResizeObserver;
   private rz: any;
-  private onResize = () => { clearTimeout(this.rz); this.rz = setTimeout(() => this.relayoutKeepView(), 120); };
+  private onResize = () => { clearTimeout(this.rz); this.rz = setTimeout(() => this.st.phase() !== 'off' ? this.layout() : this.relayoutKeepView(), 120); };
 
   constructor() {
     // recolor on any data-affecting state
@@ -102,8 +104,9 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
       const l = this.st.layers();
       if (!this.ready()) return;
       untracked(() => {
-        if (this.prev.catch !== undefined && this.prev.catch !== l.catch) { this.setHover(-1); this.relayoutKeepView(); } else this.scheduleDraw();
+        if (this.prev.catch !== undefined && this.prev.catch !== l.catch) this.setHover(-1);
         this.prev.catch = l.catch;
+        this.scheduleDraw();
       });
     });
     effect(() => {
@@ -117,7 +120,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     });
     effect(() => {
       const k = this.st.introPick();
-      if (this.ready() && k) untracked(() => setTimeout(() => this.afterPick(k), this.reduce ? 50 : 850));
+      if (this.ready() && k) untracked(() => setTimeout(() => this.afterPick(k), this.reduce ? 50 : 450));
     });
     effect(() => {
       const n = this.st.skipIntro();
@@ -151,6 +154,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
 
     this.zoom = d3.zoom().scaleExtent([0.3, 24]).on('zoom', (e: any) => {
       this.zt = e.transform;
+      this.st.viewChanged.set(!this.isDefaultView(e.transform));
       this.scheduleLOD();
       this.zooming = true; clearTimeout(this.zoomT);
       this.zoomT = setTimeout(() => { this.zooming = false; this.baseDirty = true; this.scheduleDraw(); }, 150);
@@ -183,6 +187,10 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     clearTimeout(this.zoomT);
   }
 
+  @HostListener('document:click', ['$event']) onTipAct(e: MouseEvent) {
+    if (!(e.target as HTMLElement).closest?.('[data-map-act]')) return;
+    const a = this.actPending; this.tip.close(); a?.();
+  }
   @HostListener('window:keydown.escape')
   onEscape() {
     if (this.st.phase() === 'reveal' || this.st.phase() === 'years') this.st.skipIntro.update(n => n + 1);
@@ -196,91 +204,114 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   }
 
   // ── events ──
-  private showTip(html: string, ev: MouseEvent) { this.tip.show('', ev.clientX, ev.clientY + 16, 'bottom', 0, { html }); }
+  private san = inject(DomSanitizer);
+  // the DS tooltip keeps itself on screen; only flip above the cursor near the bottom edge
+  // touch fires mouseleave when the finger moves to the tooltip button: only the sticky tap tooltip lives there, so don't hide it
+  private hoverEnd() { if (!isAtMost('mobile')) this.tip.hide(); }
+  private actPending: (() => void) | null = null;
+  private showTip(html: string, ev: MouseEvent, act?: () => void) {
+    this.actPending = act ?? null;
+    if (act) html = html.replace(/<\/div>$/, `<button type="button" class="map-tip__act" data-map-act>${BalticMapComponent.esc(this.i18n.t().showDetails)}</button></div>`);
+    const el = document.querySelector('.ui-tooltip') as HTMLElement | null;
+    const h = el?.offsetHeight || 140;
+    const flip = ev.clientY + 16 + h > innerHeight - 12;
+    this.tip.show('', ev.clientX, flip ? ev.clientY - 16 : ev.clientY + 16, flip ? 'top' : 'bottom', 0, { html: this.san.bypassSecurityTrustHtml(html), ...(act ? { interactive: true, closable: true, onClose: () => (this.actPending = null) } : {}) }); // html comes from tipHtml, which escapes all data
+  }
   private bindEvents() {
     const st = this.st;
     this.svg.on('mousemove.catch', (ev: MouseEvent) => {
       if (ev.target !== this.svg.node()) { this.setHover(-1); return; }
       const i = this.catchAt(ev);
       this.setHover(i);
+      if (isAtMost('mobile')) return;
       if (i >= 0) this.showTip(this.catchTip(this.CATCH.groups[i]), ev); else this.tip.hide();
-    }).on('mouseleave.catch', () => { this.setHover(-1); this.tip.hide(); });
-    this.basinSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); this.showTip(this.basinTip(d.id), ev); })
-      .on('mouseleave', () => this.tip.hide())
-      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); this.selectBasin(d.id, [ev.clientX, ev.clientY]); });
-    this.unitSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); this.showTip(this.unitTip(this.U(d)), ev); })
-      .on('mouseleave', () => this.tip.hide())
-      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); if (this.U(d).gap) return; this.selectUnit(d.id, [ev.clientX, ev.clientY]); });
+    }).on('mouseleave.catch', () => { this.setHover(-1); this.hoverEnd(); });
+    this.basinSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); if (!isAtMost('mobile')) this.showTip(this.basinTip(d.id), ev); })
+      .on('mouseleave', () => this.hoverEnd())
+      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); if (isAtMost('mobile')) this.showTip(this.basinTip(d.id), ev, () => this.selectBasin(d.id)); else this.selectBasin(d.id); });
+    this.unitSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); if (!isAtMost('mobile')) this.showTip(this.unitTip(this.U(d)), ev); })
+      .on('mouseleave', () => this.hoverEnd())
+      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); const u = this.U(d); if (isAtMost('mobile')) this.showTip(this.unitTip(u), ev, u.gap ? undefined : () => this.selectUnit(d.id)); else if (!u.gap) this.selectUnit(d.id); });
     this.svg.on('click', (ev: MouseEvent) => {
       if (ev.target === this.svg.node() && this.isInputs) {
         const i = this.catchAt(ev);
-        if (i >= 0) { this.selectBasin(this.CATCH.groups[i].code, [ev.clientX, ev.clientY]); return; }
+        if (i >= 0) { this.selectBasin(this.CATCH.groups[i].code); return; }
       }
+      this.tip.hide();
       if (st.unit() || st.basin()) st.clearSelection();
     });
   }
   private U(d: any) { return this.data.BYID[this.st.ind()].get(d.id); }
 
   // ── tooltips ──
+  // lucide icon nodes (inline, as el-nino does)
+  private static readonly ICON: Record<string, string> = {
+    value: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
+    ref: '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>',
+    chg: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
+    eqrs: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+    er: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+    area: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
+    dis: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
+    len: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
+    ctry: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
+    to: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
+  };
+  private static esc(x: unknown) { return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]); }
+  // header (title + dim subtitle lines), divider, rows of [icon + label] … value
+  private tipHtml(title: string, sub: string[], rows: { i: string; l: string; v: string; sw?: string }[]) {
+    const e = BalticMapComponent.esc, I = BalticMapComponent.ICON;
+    const row = (r: { i: string; l: string; v: string; sw?: string }) =>
+      `<div class="map-tip__row"><span class="map-tip__label"><svg class="map-tip__icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[r.i]}</svg>${e(r.l)}</span>` +
+      `<span class="map-tip__val">${r.sw ? `<i class="map-tip__sw" style="background:${e(r.sw)}"></i>` : ''}${e(r.v)}</span></div>`;
+    return `<div class="map-tip"><div class="map-tip__head"><b>${e(title)}</b>${sub.map(x => `<span>${e(x)}</span>`).join('')}</div>` +
+      (rows.length ? `<div class="map-tip__divider"></div><div class="map-tip__rows">${rows.map(row).join('')}</div>` : '') + `</div>`;
+  }
   private basinTip(b: string) {
     const T = this.i18n.t(), s = this.st, d = this.data, i = s.yi(), n = s.ind(), c = s.comp();
-    return `<b>${T.basins[b]}</b><div>${T.indLong[n]} · ${T.comp[c].toLowerCase()} · ${d.YEARS[i]}</div>
-      <div>${T.bfields.value}: <b>${s.fmtT(d.val(n, c, b, i))} ${T.tpy}</b></div>
-      <div>${T.bfields.ref}: <b>${s.fmtT(d.refMean(n, c, b))} ${T.tpy}</b></div>
-      <div>${T.bfields.chg}: <b>${s.fmtP(d.pct(n, c, b, i))}</b></div>`;
+    return this.tipHtml(T.basins[b], [`${T.indLong[n]} · ${T.comp[c].toLowerCase()} · ${d.YEARS[i]}`], [
+      { i: 'value', l: T.bfields.value, v: `${s.fmtT(d.val(n, c, b, i))} ${T.tpy}` },
+      { i: 'ref', l: T.bfields.ref, v: `${s.fmtT(d.refMean(n, c, b))} ${T.tpy}` },
+      { i: 'chg', l: T.bfields.chg, v: s.fmtP(d.pct(n, c, b, i)) },
+    ]);
   }
   private unitTip(u: any) {
     const T = this.i18n.t(), s = this.st;
-    if (u.gap) return `<b>${T.gapTitle}</b><div>${T.gapNote}</div>`;
-    const rows = !u.a ? `<div>${T.notAssessed}</div>` :
-      `<div>EQRS: <b>${s.fmt(u.eqrs)} · ${(T.classes as any)[u.k]}</b></div><div>ER: <b>${s.fmt(u.er)}</b></div>`;
-    return `<b>${u.n}</b><div>${u.id} · ${(T.countries as any)[u.c] || u.c} · ${u.b}</div><div>${T.indLong[s.ind()]} · ${T.assess}</div>${rows}`;
+    if (u.gap) return this.tipHtml(T.gapTitle, [T.gapNote], []);
+    const sub = [`${u.id} · ${(T.countries as any)[u.c] || u.c} · ${u.b}`, `${T.indLong[s.ind()]} · ${T.assess}`];
+    return this.tipHtml(u.n, u.a ? sub : [...sub, T.notAssessed], !u.a ? [] : [
+      { i: 'eqrs', l: 'EQRS', v: `${s.fmt(u.eqrs)} · ${(T.classes as any)[u.k]}`, sw: s.scales().cls[u.k] },
+      { i: 'er', l: 'ER', v: s.fmt(u.er) },
+    ]);
   }
   private catchTip(g: any) {
     const T = this.i18n.t(), s = this.st, pl = this.i18n.lang() === 'pl', cn = (n: string) => (pl ? n : T.ctryName[n] || n);
     const name = g.name || (g.kind === 'coast' ? T.coastStrip : T.catchUnnamed);
-    return `<b>${name}</b><div>${T.drainsTo}: ${T.basins[g.code]}${g.place ? ' · ' + g.place : ''}</div>
-      <div>${T.cArea}: <b>${s.fmtT(g.area)} ${T.km2}</b></div>
-      ${g.dis ? `<div>${T.cDis}: <b>${s.fmt(g.dis, g.dis < 10 ? 1 : 0)} m³/s</b></div>` : ''}
-      ${g.len ? `<div>${T.cLen}: <b>${s.fmtT(g.len)} km</b></div>` : ''}
-      ${g.ctry && g.ctry.length ? `<div>${T.cCtry}: ${g.ctry.slice(0, 4).map((c: any) => `${cn(c[0])} ${c[1] < 1 ? '<1' : Math.round(c[1])}%`).join(', ')}</div>` : ''}`;
+    const rows = [{ i: 'to', l: T.drainsTo, v: `${T.basins[g.code]}${g.place ? ' · ' + g.place : ''}` },
+      { i: 'area', l: T.cArea, v: `${s.fmtT(g.area)} ${T.km2}` }];
+    if (g.dis) rows.push({ i: 'dis', l: T.cDis, v: `${s.fmt(g.dis, g.dis < 10 ? 1 : 0)} m³/s` });
+    if (g.len) rows.push({ i: 'len', l: T.cLen, v: `${s.fmtT(g.len)} km` });
+    if (g.ctry && g.ctry.length) rows.push({ i: 'ctry', l: T.cCtry, v: g.ctry.slice(0, 4).map((c: any) => `${cn(c[0])} ${c[1] < 1 ? '<1' : Math.round(c[1])}%`).join(', ') });
+    return this.tipHtml(name, [], rows);
   }
 
   // ── selection ──
-  private selectBasin(b: string, pt: number[]) {
+  private selectBasin(b: string) {
     const s = this.st;
     s.basin.set(s.basin() === b ? null : b); s.unit.set(null);
-    if (s.basin()) this.ensureVisible(pt, this.data.BASINGEO.features.find((f: any) => f.id === b));
   }
-  private selectUnit(id: string, pt: number[]) {
+  private selectUnit(id: string) {
     const s = this.st;
     s.unit.set(s.unit() === id ? null : id); s.basin.set(null);
-    if (s.unit()) this.ensureVisible(pt, this.data.GEO.features.find((f: any) => f.id === id));
   }
-  // keep what was clicked clear of the detail card: pan gently instead of refitting the map
-  private ensureVisible(pt: number[], f: any) {
-    if (innerWidth <= 960) return;
-    requestAnimationFrame(() => {
-      const card = document.querySelector('.detail');
-      if (!card) return;
-      const x = pt ? pt[0] : f ? this.zt.apply(this.path.centroid(f) as any)[0] : NaN;
-      if (isNaN(x)) return;
-      const edge = card.getBoundingClientRect().left - 32;
-      if (x > edge) this.svg.transition().duration(450).ease(d3.easeCubicOut).call(this.zoom.translateBy as any, (edge - x - 48) / this.zt.k, 0);
-    });
-  }
-
   // ── layout ──
-  private fitTarget() {
-    if (!(this.CATCH && this.st.layers().catch)) return this.data.GEO;
-    return { type: 'FeatureCollection', features: this.data.GEO.features.concat([{ type: 'Feature', geometry: { type: 'MultiPoint', coordinates: this.CATCH.fitPts } }]) };
-  }
   private layout() {
     const W = innerWidth, H = innerHeight;
     const dock = document.querySelector('.dock-wrap');
     const dockH = dock ? dock.getBoundingClientRect().height : 160;
     document.documentElement.style.setProperty('--dock-h', dockH + 32 + 'px');
-    this.projection.fitExtent([[16, 74], [W - 16, H - dockH - 32]], this.fitTarget() as any);
+    const ox = isAtMost('mobile') ? W * 0.25 : 0; // mobile: zoom up to 1.5× past width-fit, capped by height-fit
+    this.projection.fitExtent([[16 - ox, 74], [W - 16 + ox, H - dockH - 32]], this.data.GEO as any);
     this.svg.attr('viewBox', `0 0 ${W} ${H}`);
     const path = this.path;
     this.unitSel.attr('d', (d: any) => (d.__ov = path(d))).each((d: any) => { d.__bb = path.bounds(d); d.__lod = 'ov'; });
@@ -406,14 +437,12 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
         const gs = groups.filter((g: any) => g.code === c);
         stats[c] = { area: d3.sum(gs, (g: any) => g.area), rivers: gs.filter((g: any) => g.kind === 'basin').length, top: gs.filter((g: any) => g.name).sort((a: any, b: any) => b.area - a.area).slice(0, 3) };
       });
-      const fitPts: number[][] = [];
-      Object.values(divBy).forEach((ps: any) => ps.forEach((rings: any) => { const r = rings[0]; for (let k = 0; k < r.length; k += 40) fitPts.push([r[k], r[k + 1]]); }));
-      this.CATCH = { groups, divBy, stats, lakes: unpack(C.lakes[0], C.lakes[1], C.bbox), fitPts };
+      this.CATCH = { groups, divBy, stats, lakes: unpack(C.lakes[0], C.lakes[1], C.bbox) };
       const [L0, L1, A0, A1] = R.bbox;
       this.RIV = R.rivers.map((rc: any) => ({ cls: rc.cls, cnt: u16(rc.cnt), xy: undelta(rc.xy), g: u16(rc.g), wet: b64bytes(rc.wet || ''), L0, L1, A0, A1 }));
       this.st.catchStats.set(stats);
       this.st.catchStatus.set('ready');
-      if (this.st.phase() !== 'off') { this.buildPaths(); this.draw(); } else this.relayoutKeepView();
+      this.buildPaths(); this.draw();
     }).catch(err => { console.warn('catchments', err); this.st.catchStatus.set('error'); });
   }
   private ringTo(p2: Path2D, r: Float32Array) {
@@ -527,9 +556,14 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     this.labelSel.select('.blabel__name').text((x: any) => T.basins[x.id]);
     this.labelSel.select('.blabel__val').text((x: any) => s.fmtP(this.pctAt(nut, x.id, f)));
   }
+  /** True when the transform equals a default framing (identity, or the Baltic framing used by the intro). */
+  private isDefaultView(t: d3.ZoomTransform): boolean {
+    const near = (d: d3.ZoomTransform) => Math.abs(t.k - d.k) / d.k < 0.01 && Math.abs(t.x - d.x) < 2 && Math.abs(t.y - d.y) < 2;
+    return near(d3.zoomIdentity) || (!!this.path && near(this.baltTransform()));
+  }
   private baltTransform() {
     const W = innerWidth, H = innerHeight, [[x0, y0], [x1, y1]] = this.path.bounds(this.data.GEO);
-    const top = 70, bot = W <= 640 ? 230 : 190, side = W <= 640 ? 40 : 60;
+    const mob = isAtMost('mobile'), top = 70, bot = mob ? 230 : 190, side = mob ? -W * 0.25 : 60;
     const k = Math.min((W - 2 * side) / (x1 - x0), (H - top - bot) / (y1 - y0));
     return d3.zoomIdentity.translate(W / 2 - (k * (x0 + x1)) / 2, top + (H - top - bot) / 2 - (k * (y0 + y1)) / 2).scale(k);
   }
@@ -567,7 +601,9 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     this.basinSel.interrupt();
     this.paintBasins(k, 0);
     this.hideLabelsForReveal();
-    this.revealLabels(() => this.runYears());
+    // years readout starts together with the label reveal, so the screen is never without text
+    this.revealLabels(() => {});
+    this.runYears();
   }
   private runYears() {
     const s = this.st, NY = this.data.NY, dur = (NY - 1) * 500, t0 = performance.now();

@@ -10,14 +10,14 @@ app-baltic-map {
   svg.map { cursor: grab; &:active { cursor: grabbing; } }
   &.map--intro svg.map { pointer-events: none; }
 
-  .unit { stroke: rgba(15, 23, 42, 0.22); stroke-width: 0.5; vector-effect: non-scaling-stroke; cursor: pointer; }
-  .unit:hover { stroke: var(--color-text-bright); stroke-width: 1.5; }
+  .unit { stroke: var(--unit-line); stroke-width: 0.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .unit:hover { stroke: var(--color-accent); stroke-width: 1.25; }
   .unit.is-selected { stroke: var(--color-accent); stroke-width: 2.5; }
   .unit.is-dim { opacity: 0.55; }
   .edge { fill: none; stroke: var(--edge-line); stroke-width: 0.6; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
   .edge.is-dim { opacity: 0.35; }
   .basin { stroke: var(--basin-line); stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; }
-  .basin:hover { stroke: var(--color-text-bright); stroke-width: 2; }
+  .basin:hover { stroke: var(--color-accent); stroke-width: 1.75; }
   .basin.is-selected { stroke: var(--color-accent); stroke-width: 3; }
   .blabel { pointer-events: none; font-size: 12px; }
   .blabel text { text-anchor: middle; paint-order: stroke; stroke: var(--label-halo); stroke-width: 0.3em; stroke-linejoin: round; }
@@ -37,3 +37,23 @@ app-baltic-map {
 
   @media (prefers-reduced-motion: reduce) { .ov--N, .ov--P { transition: none; } }
 }
+
+// Hover tooltips: the design-system tooltip renders this HTML (ViewEncapsulation.None keeps it global).
+.map-tip {
+  display: flex; flex-direction: column; min-width: 180px; text-align: left;
+  &__head { display: flex; flex-direction: column; gap: 2px; padding: 8px 12px;
+    b { font-weight: font-weight("semibold"); color: color("text-bright"); }
+    span { font-size: font-size("xs"); color: color("text-dim"); } }
+  &__divider { height: 1px; background: color("line"); flex: none; }
+  &__rows { display: flex; flex-direction: column; padding: 4px 12px 5px; }
+  &__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0;
+    & + & { border-top: 1px solid color("line"); } }
+  &__label { display: inline-flex; align-items: center; gap: 6px; font-size: font-size("xs"); color: color("text-dim"); white-space: nowrap; }
+  &__icon { flex-shrink: 0; }
+  &__val { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-family-mono); font-variant-numeric: tabular-nums;
+    font-size: font-size("xs"); font-weight: font-weight("semibold"); color: color("text-bright"); text-align: right; }
+  &__sw { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+}
+.map-tip__head { padding-right: 32px; }
+.map-tip__act { margin: 0 12px 10px; padding: 0 12px; height: 32px; border-radius: radius("pill"); border: 1px solid color("line");
+  background: color("btn-bg"); color: color("text-bright"); font: inherit; font-size: font-size("xs"); font-weight: font-weight("semibold"); cursor: pointer; }

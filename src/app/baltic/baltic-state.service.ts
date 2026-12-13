@@ -9,14 +9,23 @@ export type Scope = 'all' | 'os' | 'coast';
 export const VIEWS: View[] = ['inputs', 'eqrs', 'er'];
 export const CLASSES = ['High', 'Good', 'Moderate', 'Poor', 'Bad'];
 
-// Palettes from the prototype; `accent` is read from the design tokens at runtime.
+// Palettes expressed as design-system colour tokens (`--color-<token>`), resolved at runtime so they follow the active theme.
 const THEMES = {
-  light: { ramp: ['#075985', '#7dd3fc', '#d5dce5', '#f2b263', '#991b1b'], pramp: ['#2b6a8f', '#9cc8e3', '#dfe4ea', '#eec08a', '#b4532f'],
-    cls: { High: '#075985', Good: '#38bdf8', Moderate: '#f2b263', Poor: '#d37400', Bad: '#991b1b' },
-    map: { dim: '#e2e8f0', land: '#ffffff', landLine: '#cfd8e3', lakes: '#dde6ee', catch: 'rgba(15,23,42,.14)', divide: 'rgba(15,23,42,.5)', riv0: 'rgba(2,132,199,.32)', riv: 'rgba(2,132,199,.55)', hovRiv: '#075985', accentFill: 'rgba(211,116,0,.16)', selFill: 'rgba(211,116,0,.07)' } },
-  dark: { ramp: ['#7dd3fc', '#0284c7', '#3f4650', '#d37400', '#f87171'], pramp: ['#94c6e0', '#3a7ca0', '#3f4650', '#a96a30', '#d4877a'],
-    cls: { High: '#7dd3fc', Good: '#0284c7', Moderate: '#b86300', Poor: '#e6922e', Bad: '#f87171' },
-    map: { dim: '#2a2f36', land: '#1a1a1a', landLine: '#2e2e2e', lakes: '#111316', catch: 'rgba(255,255,255,.09)', divide: 'rgba(255,255,255,.42)', riv0: 'rgba(56,189,248,.28)', riv: 'rgba(56,189,248,.55)', hovRiv: '#bae6fd', accentFill: 'rgba(230,146,46,.2)', selFill: 'rgba(230,146,46,.09)' } }
+  light: {
+    ramp: ['info-800', 'info-300', 'neutral-300', 'warning-300', 'danger-800'],
+    pramp: ['info-700', 'info-200', 'neutral-200', 'warning-200', 'warning-700'],
+    cls: { High: 'info-800', Good: 'info-400', Moderate: 'warning-300', Poor: 'warning-500', Bad: 'danger-800' },
+    map: { dim: 'surface-muted-strong', land: 'panel-bg-solid', landLine: 'neutral-300', lakes: 'map-bg', hovRiv: 'info-800' },
+    // [token, alpha]
+    alpha: { catch: ['neutral-900', 0.14], divide: ['neutral-900', 0.5], riv0: ['info-600', 0.32], riv: ['info-600', 0.55], accentFill: ['accent', 0.16], selFill: ['accent', 0.07] }
+  },
+  dark: {
+    ramp: ['info-300', 'info-600', 'neutral-600', 'warning-500', 'danger-400'],
+    pramp: ['info-200', 'info-700', 'neutral-600', 'warning-600', 'danger-300'],
+    cls: { High: 'info-300', Good: 'info-600', Moderate: 'warning-600', Poor: 'warning-400', Bad: 'danger-400' },
+    map: { dim: 'surface-muted-strong', land: 'panel-bg-solid', landLine: 'surface-muted-strong', lakes: 'map-bg', hovRiv: 'info-200' },
+    alpha: { catch: ['text-bright', 0.09], divide: ['text-bright', 0.42], riv0: ['info-400', 0.28], riv: ['info-400', 0.55], accentFill: ['accent', 0.2], selFill: ['accent', 0.09] }
+  }
 };
 
 const store = {
@@ -36,7 +45,6 @@ export class BalticStateService {
   readonly comp = signal<Comp>('norm');
   readonly scope = signal<Scope>('all');
   readonly yi = signal(0); // set to the latest year once the data is loaded
-  readonly playing = signal(false);
   readonly basin = signal<string | null>(null);
   readonly unit = signal<string | null>(null);
   readonly layers = signal({ catch: false, rivers: false });
@@ -56,24 +64,35 @@ export class BalticStateService {
   readonly split = signal(50);
   /** Bumped by the dock to recentre the map. */
   readonly resetZoom = signal(0);
+  /** True while the map is zoomed or panned away from its default framing (drives the re-centre control). */
+  readonly viewChanged = signal(false);
 
   readonly isInputs = computed(() => this.view() === 'inputs');
 
   readonly scales = computed(() => {
     const th = THEMES[this.theme.mode()];
+    const tok = (t: string) => this.theme.getTokenColor(t, '#808080');
+    const withAlpha = ([t, a]: (string | number)[]) => { const c = d3.color(tok(t as string)); return c ? c.copy({ opacity: a as number }).formatRgb() : tok(t as string); };
+    const al = th.alpha as Record<string, (string | number)[]>;
+    const cls: Record<string, string> = {};
+    for (const [k, t] of Object.entries(th.cls)) cls[k] = tok(t);
+    const m = th.map;
     return {
-      cls: th.cls as Record<string, string>,
-      map: { ...th.map, accent: this.theme.getTokenColor('accent', '#d37400') },
-      erScale: d3.scaleLinear<string>().domain([0.6, 0.8, 1, 1.4, 2.0]).range(th.ramp).interpolate(d3.interpolateLab as any).clamp(true),
-      pScale: d3.scaleLinear<string>().domain([-80, -40, 0, 40, 80]).range(th.pramp).interpolate(d3.interpolateLab as any).clamp(true)
+      cls,
+      map: {
+        dim: tok(m.dim), land: tok(m.land), landLine: tok(m.landLine), lakes: tok(m.lakes), hovRiv: tok(m.hovRiv),
+        catch: withAlpha(al['catch']), divide: withAlpha(al['divide']), riv0: withAlpha(al['riv0']), riv: withAlpha(al['riv']),
+        accentFill: withAlpha(al['accentFill']), selFill: withAlpha(al['selFill']),
+        accent: tok('accent')
+      },
+      erScale: d3.scaleLinear<string>().domain([0.6, 0.8, 1, 1.4, 2.0]).range(th.ramp.map(tok)).interpolate(d3.interpolateLab as any).clamp(true),
+      pScale: d3.scaleLinear<string>().domain([-80, -40, 0, 40, 80]).range(th.pramp.map(tok)).interpolate(d3.interpolateLab as any).clamp(true)
     };
   });
 
-  private timer: ReturnType<typeof setInterval> | null = null;
 
   setView(v: View) {
     if (v === this.view()) return;
-    this.stop();
     this.view.set(v);
     store.set('view', v);
     this.clearSelection();
@@ -93,7 +112,6 @@ export class BalticStateService {
   /** Replays the intro (Settings popup action). */
   restartIntro() {
     if (this.phase() !== 'off') return;
-    this.stop();
     this.clearSelection();
     this.introPick.set(null);
     this.introLean.set(null);
@@ -108,21 +126,6 @@ export class BalticStateService {
   clearSelection() { this.unit.set(null); this.basin.set(null); }
   toggleLayer(k: 'catch' | 'rivers') { this.layers.update(l => ({ ...l, [k]: !l[k] })); }
 
-  play() {
-    if (this.yi() >= this.data.NY - 1) this.setYear(0);
-    this.playing.set(true);
-    this.timer = setInterval(() => {
-      if (this.yi() >= this.data.NY - 1) { this.stop(); return; }
-      this.setYear(this.yi() + 1);
-      if (this.yi() >= this.data.NY - 1) this.stop();
-    }, 650);
-  }
-  stop() {
-    this.playing.set(false);
-    if (this.timer) clearInterval(this.timer);
-    this.timer = null;
-  }
-  togglePlay() { this.playing() ? this.stop() : this.play(); }
 
   inScope(u: any): boolean {
     const s = this.scope();

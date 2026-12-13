@@ -1,7 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { I18nService } from '../core/i18n/i18n.service';
 
-const HELCOM = 'https://metadata.helcom.fi/geonetwork/srv/eng/catalog.search#/metadata/';
 
 /** Glossary and data sources, shown inside the PopupService dialog. */
 @Component({
@@ -24,15 +23,6 @@ const HELCOM = 'https://metadata.helcom.fi/geonetwork/srv/eng/catalog.search#/me
         </dl>
       </section>
     }
-    @if (showSrc()) {
-      <section>
-        <h3>{{ T.srcHead }}</h3>
-        <p>{{ T.src1 }}</p>
-        <p>{{ T.src2 }}
-          <a [href]="helcom + '2b2d54ae-192e-4daf-87b5-47102feee807'" target="_blank" rel="noopener">{{ T.indLong.N }}</a> ·
-          <a [href]="helcom + '22b6cfaa-e64f-4cc6-b5ec-a9a05b2aa359'" target="_blank" rel="noopener">{{ T.indLong.P }}</a></p>
-      </section>
-    }
   `,
   styles: `
     :host { display: block; text-align: left; }
@@ -49,7 +39,6 @@ const HELCOM = 'https://metadata.helcom.fi/geonetwork/srv/eng/catalog.search#/me
 export class GlossaryComponent {
   readonly i18n = inject(I18nService);
   readonly q = signal('');
-  readonly helcom = HELCOM;
 
   private readonly sections = computed(() => {
     const T = this.i18n.t();
@@ -67,5 +56,4 @@ export class GlossaryComponent {
   readonly visible = computed(() => this.sections().filter(s => this.match(s.h + ' ' + s.p.replace(/<[^>]+>/g, ''))));
   readonly gloss = computed(() => Object.entries(this.i18n.t().gloss));
   readonly showAttrs = computed(() => this.match(this.i18n.t().attrHead + ' ' + this.gloss().flat().join(' ')));
-  readonly showSrc = computed(() => this.match(this.i18n.t().srcHead + ' ' + this.i18n.t().src1 + ' ' + this.i18n.t().src2));
 }

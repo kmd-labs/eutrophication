@@ -18,8 +18,8 @@ export const PL: Dict = {
   loadFail: 'Nie udało się wczytać geometrii.',
   appName: 'Presja na Bałtyk',
   ind: {
-    N: 'Azot (TN)',
-    P: 'Fosfor (TP)'
+    N: 'Azot',
+    P: 'Fosfor'
   },
   indLong: {
     N: 'Azot całkowity',
@@ -27,10 +27,6 @@ export const PL: Dict = {
   },
   indLabel: 'Wskaźnik',
   reset: 'Wyśrodkuj mapę',
-  prev: 'Poprzedni rok',
-  next: 'Następny rok',
-  play: 'Odtwórz',
-  pause: 'Pauza',
   slider: 'Rok',
   views: {
     inputs: [
@@ -78,7 +74,6 @@ export const PL: Dict = {
   refPeriod: 'okres ref. 1997–2003',
   vsRef: 'vs 1997–2003',
   tpy: 't/rok',
-  legendInputs: 'Zmiana dopływu vs 1997–2003',
   less: 'mniej',
   more: 'więcej',
   classes: {
@@ -98,8 +93,6 @@ export const PL: Dict = {
   distInputs: 'Cały Bałtyk',
   distHolas: 'Klasy EQRS',
   kpiGood: 'jednostek osiąga dobry stan',
-  clickBasin: 'Kliknij basen, aby zobaczyć serię',
-  clickUnit: 'Kliknij jednostkę, aby zobaczyć szczegóły',
   fields: {
     eqrs: 'EQRS',
     er: 'ER',
@@ -128,7 +121,7 @@ export const PL: Dict = {
   seriesTitle: 'Seria 1995–2023',
   actualNote: 'Podział na dopływ wodny i atmosferyczny oraz procenty dotyczą wartości rzeczywistych (dla danych znormalizowanych arkusz nie podaje składowych).',
   search: 'Szukaj w glosariuszu…',
-  popTitle: 'Glosariusz i źródła danych',
+  popTitle: 'Źródła danych i słowniczek',
   gInputsH: 'Dopływ biogenów (1995–2023)',
   gInputs: 'Roczny ładunek azotu i fosforu docierający do 7 basenów Bałtyku, w tonach na rok: dopływ wodny (rzeki i zrzuty bezpośrednie) oraz depozycja atmosferyczna. <b>Znormalizowany</b> dopływ jest skorygowany o zmienność przepływów i pogody, dlatego lepiej pokazuje trend niż wartości rzeczywiste. Kolor na mapie to zmiana względem średniej z okresu referencyjnego <b>1997–2003</b> (okres odniesienia Bałtyckiego Planu Działań HELCOM).',
   gFixH: 'Uwaga do danych (wydanie 1995–2023)',
@@ -140,9 +133,6 @@ export const PL: Dict = {
   classHead: 'Klasy EQRS',
   classText: 'Bardzo dobry ≥ 0,8 · Dobry 0,6–0,8 · Umiarkowany 0,4–0,6 · Słaby 0,2–0,4 · Zły < 0,2. Cel osiągnięty przy EQRS ≥ 0,6.',
   attrHead: 'Atrybuty HOLAS 3',
-  srcHead: 'Źródła i licencja',
-  src1: 'Dopływ biogenów: zbiór danych wskaźnika HELCOM „nutrient inputs” 1995–2023 (BNI Uniwersytet Sztokholmski, DCE Uniwersytet w Aarhus, RedCore DG).',
-  src2: 'Stan eutrofizacji: HELCOM HOLAS 3 Dataset (2023), CC-BY:',
   gloss: {
     ES: 'Stan eutrofizacji (średnie stężenie)',
     ET: 'Próg eutrofizacji (target)',
@@ -190,10 +180,15 @@ export const PL: Dict = {
   entrySub: 'Dopływ azotu i fosforu, dane do {y} r., w porównaniu z okresem referencyjnym <span class="nw">1997–2003</span><br>Interaktywna geowizualizacja na podstawie danych HELCOM',
   entryCta: 'Zobacz zmiany',
   skip: 'Pomiń',
+  showDetails: 'Pokaż szczegóły',
   introCap: {
     N: 'Dopływ azotu · znormalizowany',
     P: 'Dopływ fosforu · znormalizowany'
   },
+  layerSecScale: 'Skala',
+  layerSecComp: 'Składnik danych',
+  layerSecMap: 'Warstwy mapy',
+  layerSecScope: 'Zakres',
   layerCatch: 'Zlewnie',
   layerRivers: 'Rzeki',
   loadingCatch: 'wczytuję zlewnie i rzeki…',
@@ -213,5 +208,28 @@ export const PL: Dict = {
   gGeom: 'Pełna geometria jednostek HOLAS 3 (poziom 4b) z plików HELCOM, ze wspólnymi granicami między jednostkami. Usunięto tylko punkty leżące bliżej niż ok. 3 m od linii granicy, co jest niewidoczne nawet przy największym przybliżeniu. Wąskie szczeliny między jednostkami w danych źródłowych dołączono do sąsiedniej jednostki (najdłuższa wspólna granica). Większe obszary wody nieobjęte jednostkami, np. Zalew Szczeciński, pokazano jako „poza jednostkami oceny”, bez danych o stanie.',
   gCatchH: 'Zlewnie i rzeki',
   gCatch: 'Warstwa odniesienia z projektu kmd-labs/watershed: 1579 zlewni rzek uchodzących do Bałtyku (HydroBASINS v1c) i sieć rzek (HydroRIVERS v1.0; Lehner i Grill 2013, WWF HydroSHEDS), przepływy średnie WaterGAP 1971–2000. Geometria w oryginalnej rozdzielczości projektu. Grube linie to działy wodne między zlewniami 7 basenów morskich. Projekt watershed łączy Cieśniny Duńskie i Kattegat w jeden basen; tutaj każdą zlewnię przypisano do tego z nich, którego obszar morski leży bliżej ujścia rzeki. Granice zlewni mogą się nieznacznie różnić od tych używanych przez HELCOM w danych o dopływach.',
-  ctryName: {}
+  ctryName: {},
+  sources: {
+    title: 'Źródła danych',
+    intro: 'Aplikacja pokazuje dane HELCOM o dopływie biogenów (1995–2023) i ocenę stanu eutrofizacji HOLAS 3 (2016–2021), a jako warstwy odniesienia zlewnie i rzeki z HydroSHEDS.',
+    dataH: 'Wykorzystane dane',
+    rows: [
+      { layer: 'Dopływ N i P, przepływ rzeczny', dataset: 'HELCOM core indicator: Inputs of nutrients (N and P) to the sub-basins 1995–2023, arkusz danych', provider: 'HELCOM; dane PLC (DCE Aarhus University, BNI Stockholm University); depozycja EMEP MSC-W', period: '1995–2023' },
+      { layer: 'Stan eutrofizacji N i P', dataset: 'HELCOM HOLAS 3 Dataset (2023), wskaźniki Total Nitrogen i Total Phosphorus', provider: 'HELCOM, licencja CC-BY', period: 'ocena 2016–2021' },
+      { layer: 'Jednostki oceny', dataset: 'HELCOM HOLAS 3 assessment units, poziom 4b (podgląd uproszczony i pełna geometria)', provider: 'HELCOM', period: '—' },
+      { layer: 'Zlewnie rzek', dataset: 'HydroBASINS v1c przez projekt kmd-labs/watershed', provider: 'WWF HydroSHEDS (Lehner i Grill 2013)', period: '—' },
+      { layer: 'Sieć rzeczna', dataset: 'HydroRIVERS v1.0; przepływy średnie WaterGAP', provider: 'WWF HydroSHEDS', period: '1971–2000' }
+    ],
+    readH: 'Jak czytać liczby',
+    read: 'Aplikacja pokazuje zmianę każdego roku względem średniej z lat 1997–2003 (2023, cały Bałtyk: N −12,6%, P −36,9%). Oficjalne liczby HELCOM wynikają z trendu (N −11%, P −33%) i to je należy cytować.',
+    refsH: 'Źródła i literatura',
+    refs: [
+      'HELCOM (2026). Inputs of nutrients (nitrogen and phosphorus) to the sub-basins 1995–2023. HELCOM core indicator report. Autorzy: L. M. Svendsen, B. Gustafsson, S. E. Larsen, przy wsparciu HELCOM EG RedCore.',
+      'Larsen, S. E. i Svendsen, L. M. (2013). Statistical aspects in relation to Baltic Sea Pollution Load Compilation. Task 1 under HELCOM PLC-6. DCE Technical Report No. 33.',
+      'Larsen, S. E. i Svendsen, L. M. (2021). Statistical aspects in relation to Baltic Sea Pollution Load Compilation. Task under HELCOM PLC-8 project. DCE Technical Report No. 224.',
+      'HELCOM (2026). HELCOM Eutrophication Assessment Manual. B. Heyden, W. Leujak.',
+      'HELCOM (2023). HOLAS 3 Dataset, wskaźniki Total Nitrogen i Total Phosphorus, CC-BY.',
+      'Lehner, B. i Grill, G. (2013). Global river hydrography and network routing: baseline data and new approaches to study the world’s large river systems. Hydrological Processes 27(15). HydroSHEDS: HydroBASINS v1c, HydroRIVERS v1.0.'
+    ]
+  }
 };

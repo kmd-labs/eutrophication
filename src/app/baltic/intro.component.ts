@@ -27,7 +27,8 @@ export class IntroComponent {
     // native modal dialog: inert page, focus containment and top layer; Esc is ignored (a choice is required)
     effect(() => {
       const el = this.dlg()?.nativeElement;
-      if (el && !el.open) el.showModal();
+      // focus the dialog itself, not its first control (the theme switcher)
+      if (el && !el.open) { el.showModal(); el.focus(); }
     });
   }
 
