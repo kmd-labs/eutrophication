@@ -1,0 +1,114 @@
+@use "variables" as *;
+
+:host { display: contents; }
+:host ::ng-deep .nw { white-space: nowrap; }
+:host ::ng-deep .half__note b, :host ::ng-deep .half__short b { font-family: var(--font-family-mono); font-weight: 400; color: color("text-bright"); }
+
+$ease: cubic-bezier(0.22, 0.8, 0.24, 1);
+$scrim: var(--entry-scrim, 245, 247, 251);
+
+.entry {
+  position: fixed; inset: 0; z-index: 400; width: 100%; height: 100%; max-width: none; max-height: none;
+  margin: 0; padding: 0; border: 0; background: transparent; color: inherit; overflow: hidden;
+  &::backdrop { background: transparent; }
+  --tint-N: rgba(16, 185, 129, 0.1); --tint-P: rgba(14, 165, 233, 0.1);
+  --glass-sheen: rgba(255, 255, 255, 0.22); --glass-edge: rgba(255, 255, 255, 0.35);
+  &.is-leaving .halves { opacity: 0; pointer-events: none; }
+  &.is-leaving .entry__bar, &.is-leaving .entry__divider, &.is-leaving .entry__title { opacity: 0; }
+  &__bar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 4; display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 24px; pointer-events: none; transition: opacity 0.3s ease;
+    > * { pointer-events: auto; }
+  }
+  &__logo { height: 20px; width: auto; display: block; }
+  &__divider {
+    position: absolute; top: 0; bottom: 0; left: var(--split, 50%); z-index: 3; width: 1px; pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgba(211, 116, 0, 0.9) 30%, rgba(2, 132, 199, 0.9) 70%, transparent);
+    box-shadow: 0 0 10px rgba(211, 116, 0, 0.35); transition: left 0.8s $ease, opacity 0.4s ease;
+  }
+  &__title {
+    position: absolute; left: 50%; top: 35%; transform: translate(-50%, -50%); z-index: 4; text-align: center;
+    pointer-events: none; width: min(92vw, 900px); transition: opacity 0.6s ease;
+  }
+  &__h {
+    margin: 0; font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.035em; font-weight: 700; color: color("text-bright"); text-wrap: balance;
+    text-shadow: 0 0 2px rgb($scrim), 0 0 2px rgb($scrim), 0 0 6px rgba($scrim, 0.9), 0 0 18px rgba($scrim, 0.75);
+    @include respond-to("mobile") { font-size: clamp(2rem, 9vw, 2.75rem); }
+  }
+  &__sub {
+    margin: 14px 0 0; font-size: font-size("md"); line-height: 1.5; color: color("text-desc");
+    text-shadow: 0 0 2px rgb($scrim), 0 0 2px rgb($scrim), 0 0 8px rgba($scrim, 0.9);
+    @include respond-to("mobile") { font-size: font-size("sm"); margin-top: 8px; }
+  }
+  @include respond-to("mobile") { &__bar { padding: 14px 12px; } }
+}
+:root[data-theme="dark"] .entry { --tint-N: rgba(16, 185, 129, 0.13); --tint-P: rgba(14, 165, 233, 0.13); --glass-sheen: rgba(255, 255, 255, 0.05); --glass-edge: rgba(255, 255, 255, 0.08); }
+
+.halves { position: absolute; inset: 0; z-index: 2; transition: opacity 0.6s ease; }
+.half {
+  position: absolute; top: 0; bottom: 0; display: flex; align-items: flex-end; padding: 48px; border: 0; font: inherit; text-align: left;
+  cursor: pointer; color: color("text-main"); background-color: transparent;
+  transition: left 0.8s $ease, width 0.8s $ease, background-color 0.4s ease;
+  background-image: linear-gradient(to top, rgba($scrim, 0.95), rgba($scrim, 0) 36%);
+  @include respond-to("mobile") { padding: 20px 16px; }
+  &--N { left: 0; width: var(--split, 50%); }
+  &--P { left: var(--split, 50%); right: 0; justify-content: flex-end; text-align: right; }
+  &::before, &::after { content: ""; position: absolute; inset: 0; pointer-events: none; transition: opacity 0.4s ease, background-color 0.4s ease; }
+  &::before { backdrop-filter: blur(0.6px) saturate(1.12); -webkit-backdrop-filter: blur(0.6px) saturate(1.12); opacity: 0.9; }
+  &--N::before { background-color: var(--tint-N); }
+  &--P::before { background-color: var(--tint-P); }
+  &::after { background: linear-gradient(to bottom, var(--glass-sheen), transparent 38%); box-shadow: inset 0 0 0 1px var(--glass-edge); }
+  &:hover::before, &:focus-visible::before { opacity: 1; }
+  &:focus-visible { outline: none; }
+  &:focus-visible .half__cta { outline: 2px solid color("accent"); outline-offset: 3px; }
+  &:hover .half__cta, &:focus-visible .half__cta { background: color("text-bright"); color: color("bg-deep"); }
+  &:hover .half__cta lucide-icon { transform: translateX(3px); }
+}
+.entry--lean-N .half--P, .entry--lean-P .half--N { background-color: rgba($scrim, 0.42); }
+.half__body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; max-width: 440px; @include respond-to("mobile") { max-width: calc(50vw - 28px); } }
+.half__name { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; color: color("text-bright"); @include respond-to("mobile") { font-size: clamp(2rem, 10vw, 2.75rem); } }
+.half__note { margin-top: 2px; font-size: font-size("md"); line-height: 1.5; color: color("text-note"); @include respond-to("mobile") { display: none; } }
+.half__short { display: none; font-size: font-size("sm"); color: color("text-note"); @include respond-to("mobile") { display: block; } }
+.cta-range { @include respond-to("mobile") { display: none; } }
+.half__cta {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 40px; margin-top: 10px; padding: 0 16px 0 20px;
+  border-radius: radius("pill"); border: 1px solid color("text-bright"); font-size: font-size("sm"); font-weight: 600; color: color("text-bright");
+  white-space: nowrap; transition: background 0.3s ease, color 0.3s ease;
+  lucide-icon { display: inline-flex; transition: transform 0.3s ease; }
+  @include respond-to("mobile") { height: 34px; padding: 0 12px 0 14px; font-size: font-size("xs"); }
+}
+.half--P .half__cta { align-self: flex-end; }
+
+.intro-catch { position: fixed; inset: 0; z-index: 35; cursor: pointer; }
+.intro-year {
+  position: fixed; right: 40px; bottom: 28px; z-index: 36; display: flex; flex-direction: column; align-items: flex-end; pointer-events: none;
+  text-shadow: 0 0 2px rgb($scrim), 0 0 10px rgba($scrim, 0.8);
+  @include respond-to("mobile") { right: 16px; bottom: 20px; }
+}
+// each part (chart, tonnage, year, change) rises from an invisible floor just below it
+.iy-m { display: flex; flex-direction: column; align-items: flex-end; overflow: hidden; padding: 4px 12px 2px; margin: -4px -12px -2px; }
+.iy-in {
+  display: flex; flex-direction: column; align-items: flex-end;
+  @media (prefers-reduced-motion: no-preference) { animation: rise 0.65s $ease both; }
+}
+@keyframes rise { from { transform: translateY(115%); } to { transform: none; } }
+.intro-year__cap { font-size: font-size("xs"); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: color("text-note"); }
+.iy-spark {
+  display: block; width: clamp(200px, 22vw, 320px); height: clamp(48px, 6vw, 76px); margin-top: 10px; overflow: visible;
+  --iy-accent: #{color("accent")};
+  .ref { stroke: color("text-dim"); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.8; }
+  .ln { fill: none; stroke: var(--iy-accent); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
+  .hd { fill: var(--iy-accent); stroke: rgb($scrim); stroke-width: 2.5; }
+}
+.iy-row { display: flex; align-items: baseline; justify-content: flex-end; gap: 10px; margin-top: 6px; }
+.iy-num { font-family: var(--font-family-mono); font-size: clamp(1.85rem, 5vw, 4.35rem); line-height: 1; letter-spacing: -0.03em; color: color("text-bright"); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.iy-lbl { font-size: font-size("sm"); color: color("text-note"); white-space: nowrap; min-width: 6.5em; text-align: left; }
+.intro-year__y {
+  display: block; font-family: var(--font-family-mono); font-size: clamp(5.5rem, 15vw, 13rem); line-height: 0.9; letter-spacing: -0.04em;
+  color: color("text-bright"); font-variant-numeric: tabular-nums; margin-top: 4px;
+}
+:host ::ng-deep .intro-skip { position: fixed; left: 24px; bottom: 28px; z-index: 37; @include respond-to("mobile") { left: 12px; bottom: 20px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .half, .entry__divider { transition: none; }
+}

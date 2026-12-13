@@ -1,13 +1,13 @@
 @let t = i18n.t();
 
-<main class="viewport">
+<main class="viewport" [class.viewport--intro]="st.phase() !== 'off'" [style.--split.%]="st.split()">
   <app-splash (revealed)="splash.finish()"></app-splash>
 
   <!-- Top HUD: Left Logotype + Language, Right View Switcher -->
   <header class="header" [class.header--popup-open]="isPopupOpen()">
     <div class="header__left">
       <app-brand
-        [appName]="'Eutrophication'"
+        [appName]="t.appName"
         [lang]="i18n.lang()"
         (btnClick)="about.open({ lang: i18n.lang() })">
       </app-brand>
@@ -33,37 +33,31 @@
           align="right"
           [fullWidth]="true"
           [options]="viewOptions()"
-          [value]="currentView()"
+          [value]="st.view()"
           [icon]="currentViewIcon()"
           [ariaLabel]="t.chooseView"
-          (valueChange)="currentView.set($event)">
+          (valueChange)="st.setView($any($event))">
         </app-dropdown>
       </div>
     </div>
   </header>
 
   <!-- Fullscreen Visualization Stage -->
-  <section class="stage" [attr.aria-label]="t.stageAriaLabel"></section>
+  <section class="stage" [attr.aria-label]="t.stageAriaLabel">
+    @if (data.ready()) { <app-baltic-map></app-baltic-map> }
+  </section>
 
-  <!-- Bottom Dock: Sliders & Glossaries -->
-  <footer class="dock-wrap">
-    <div class="dock glass-panel">
-      <div class="dock__slider">
-        <app-timeline-slider
-          [min]="-100"
-          [max]="100"
-          [step]="1"
-          [value]="sliderValue()"
-          [ariaLabel]="t.timelineLabel"
-          (valueChange)="sliderValue.set($event)">
-        </app-timeline-slider>
-      </div>
-      <app-button variant="ghost" (btnClick)="openGlossary()">
-        <lucide-icon [img]="bookOpenIcon" [size]="15"></lucide-icon>
-        <span>{{ t.glossary }}</span>
-      </app-button>
-    </div>
-  </footer>
+  @if (data.ready()) {
+    @if (st.phase() === 'off') { <app-detail-card></app-detail-card> }
+
+    <!-- Bottom Dock: transport, layers, timeline, legend + distribution panel -->
+    <footer class="dock-wrap">
+      <app-baltic-dock></app-baltic-dock>
+      <app-dist-panel></app-dist-panel>
+    </footer>
+
+    <app-baltic-intro></app-baltic-intro>
+  }
 
   <app-popup [closeAriaLabel]="t.close"></app-popup>
   <app-tooltip></app-tooltip>

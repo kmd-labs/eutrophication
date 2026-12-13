@@ -3,28 +3,122 @@ export type Lang = 'en' | 'pl';
 /**
  * Every user-facing text of the application in one language.
  * Add new translation keys here first so TypeScript enforces parity across en.ts and pl.ts.
+ * Nested maps are keyed by data ids (basin codes, EQRS classes, ...).
  */
 export interface Dict {
   htmlLang: string;
   docTitle: string;
   langName: string;
-
-  // Top HUD & Navigation
   settingsTitle: string;
   themeLabel: string;
   themeLight: string;
   themeDark: string;
   changeLanguage: string;
   chooseView: string;
-  viewPrimary: string;
-  viewSecondary: string;
   stageAriaLabel: string;
-
-  // Bottom Dock & Glossary
-  timelineLabel: string;
   glossary: string;
   glossaryDesc: string;
   close: string;
-
-  // Application-specific keys (add below in both en.ts and pl.ts):
+  loadingGeometry: string;
+  loadFail: string;
+  appName: string;
+  ind: { N: string; P: string };
+  indLong: { N: string; P: string };
+  indLabel: string;
+  reset: string;
+  prev: string;
+  next: string;
+  play: string;
+  pause: string;
+  slider: string;
+  views: Record<string, [string, string]>;
+  comp: { norm: string; total: string; water: string; air: string };
+  compLong: { norm: string; total: string; water: string; air: string };
+  scope: { all: string; os: string; coast: string };
+  basins: Record<string, string>;
+  badgeInputs: string;
+  badgeReal: string;
+  refPeriod: string;
+  vsRef: string;
+  tpy: string;
+  legendInputs: string;
+  less: string;
+  more: string;
+  classes: Record<string, string>;
+  notAssessed: string;
+  noER: string;
+  legendEqrs: string;
+  legendEr: string;
+  belowT: string;
+  aboveT: string;
+  holasNote: string;
+  distInputs: string;
+  distHolas: string;
+  kpiGood: string;
+  clickBasin: string;
+  clickUnit: string;
+  fields: { eqrs: string; er: string; es: string; et: string; tc: string; nobs: string; period: string; months: string; depth: string };
+  bfields: { value: string; ref: string; chg: string; water: string; air: string; flow: string };
+  achieve: string;
+  fail: string;
+  openSea: string;
+  coastal: string;
+  compareH: string;
+  compareI: string;
+  seriesTitle: string;
+  actualNote: string;
+  search: string;
+  popTitle: string;
+  gInputsH: string;
+  gInputs: string;
+  gFixH: string;
+  gFix: string;
+  gBasinsH: string;
+  gBasins: string;
+  gHolasH: string;
+  gHolas: string;
+  classHead: string;
+  classText: string;
+  attrHead: string;
+  srcHead: string;
+  src1: string;
+  src2: string;
+  gloss: Record<string, string>;
+  countries: Record<string, string>;
+  tcCls: Record<string, string>;
+  noData: string;
+  assess: string;
+  gapTitle: string;
+  gapNote: string;
+  airConstP: string;
+  restart: string;
+  entryTitle: string;
+  entryKind: { N: string; P: string };
+  entryName: { N: string; P: string };
+  entryNote: string;
+  entryHead: string;
+  entrySub: string;
+  entryCta: string;
+  skip: string;
+  introCap: { N: string; P: string };
+  layerCatch: string;
+  layerRivers: string;
+  loadingCatch: string;
+  errCatch: string;
+  catchUnnamed: string;
+  coastStrip: string;
+  drainsTo: string;
+  cArea: string;
+  cDis: string;
+  cLen: string;
+  cCtry: string;
+  bArea: string;
+  bRivers: string;
+  bTop: string;
+  km2: string;
+  gGeomH: string;
+  gGeom: string;
+  gCatchH: string;
+  gCatch: string;
+  ctryName: Record<string, string>;
 }

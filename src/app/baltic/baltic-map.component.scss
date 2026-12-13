@@ -1,0 +1,39 @@
+@use "variables" as *;
+
+// ViewEncapsulation.None: the d3-created elements carry no Angular attributes.
+app-baltic-map {
+  position: absolute;
+  inset: 0;
+  display: block;
+
+  canvas, svg.map { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  svg.map { cursor: grab; &:active { cursor: grabbing; } }
+  &.map--intro svg.map { pointer-events: none; }
+
+  .unit { stroke: rgba(15, 23, 42, 0.22); stroke-width: 0.5; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .unit:hover { stroke: var(--color-text-bright); stroke-width: 1.5; }
+  .unit.is-selected { stroke: var(--color-accent); stroke-width: 2.5; }
+  .unit.is-dim { opacity: 0.55; }
+  .edge { fill: none; stroke: var(--edge-line); stroke-width: 0.6; vector-effect: non-scaling-stroke; pointer-events: none; stroke-linejoin: round; }
+  .edge.is-dim { opacity: 0.35; }
+  .basin { stroke: var(--basin-line); stroke-width: 1.2; vector-effect: non-scaling-stroke; cursor: pointer; }
+  .basin:hover { stroke: var(--color-text-bright); stroke-width: 2; }
+  .basin.is-selected { stroke: var(--color-accent); stroke-width: 3; }
+  .blabel { pointer-events: none; font-size: 12px; }
+  .blabel text { text-anchor: middle; paint-order: stroke; stroke: var(--label-halo); stroke-width: 0.3em; stroke-linejoin: round; }
+  .blabel__name { font-family: var(--font-family); font-weight: 600; fill: var(--color-text-bright); }
+  .blabel__val { font-family: var(--font-family-mono); font-size: 0.95em; fill: var(--color-text-desc); }
+
+  &:not(.map--inputs) .basin-layer, &:not(.map--inputs) .label-layer { display: none; }
+  &.map--inputs .unit-layer, &.map--inputs .edge-layer { display: none; }
+
+  // intro split screen: two coloured copies of the basins, clipped to each half
+  .ov { pointer-events: none; display: none; }
+  &.map--choose .ov { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+  .ov--N { clip-path: inset(0 calc(100% - var(--split, 50%)) 0 0); }
+  .ov--P { clip-path: inset(0 0 0 var(--split, 50%)); }
+  .ov--N, .ov--P { transition: clip-path 0.8s cubic-bezier(0.22, 0.8, 0.24, 1); }
+  &.map--choose .basin-layer, &.map--choose .label-layer { visibility: hidden; }
+
+  @media (prefers-reduced-motion: reduce) { .ov--N, .ov--P { transition: none; } }
+}

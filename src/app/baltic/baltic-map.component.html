@@ -1,0 +1,19 @@
+<canvas aria-hidden="true"></canvas>
+<svg class="map" role="img" [attr.aria-label]="i18n.t().stageAriaLabel">
+  <defs>
+    <pattern id="hatch" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(135)">
+      <rect width="6" height="6" style="fill:var(--na-fill)" />
+      <line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--na-line)" stroke-width="1.2" />
+    </pattern>
+    <pattern id="hatch-light" patternUnits="userSpaceOnUse" width="6" height="6" patternTransform="rotate(45)">
+      <rect width="6" height="6" style="fill:var(--na2-fill)" />
+      <line x1="0" y1="0" x2="0" y2="6" style="stroke:var(--na2-line)" stroke-width="1.2" />
+    </pattern>
+    <clipPath id="labelFloor" clipPathUnits="userSpaceOnUse"><rect id="labelFloorRect" /></clipPath>
+  </defs>
+  <g class="zoom-layer">
+    <g class="unit-layer"></g><g class="edge-layer"></g><g class="basin-layer"></g><g class="label-layer"></g>
+  </g>
+</svg>
+<svg class="ov ov--N" aria-hidden="true"><g class="ovz"></g></svg>
+<svg class="ov ov--P" aria-hidden="true"><g class="ovz"></g></svg>

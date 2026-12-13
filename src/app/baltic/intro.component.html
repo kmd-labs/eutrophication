@@ -1,0 +1,53 @@
+@let T = i18n.t();
+@if (st.phase() === 'choose') {
+  <dialog #dlg class="entry" aria-labelledby="entryHead" (cancel)="$event.preventDefault()" [class.is-leaving]="st.introPick()" [class.entry--lean-N]="st.introLean() === 'N'" [class.entry--lean-P]="st.introLean() === 'P'"
+>
+    <div class="entry__title">
+      <h1 class="entry__h" id="entryHead">{{ T.entryHead }}</h1>
+      <p class="entry__sub" [innerHTML]="sub()"></p>
+    </div>
+    <div class="entry__bar">
+      <img class="entry__logo" [src]="theme.logoSrc()" alt="KMD" />
+      <app-switcher [options]="langOptions" [value]="i18n.lang()" [ariaLabel]="T.changeLanguage" (valueChange)="setLang($event)"></app-switcher>
+    </div>
+    <i class="entry__divider" aria-hidden="true"></i>
+    <div class="halves">
+      @for (h of halves(); track h.k) {
+        <button type="button" class="half" [class.half--N]="h.k === 'N'" [class.half--P]="h.k === 'P'" [attr.aria-label]="h.aria"
+          (mouseenter)="st.lean(h.k)" (mouseleave)="st.lean(null)" (focus)="st.lean(h.k)" (blur)="st.lean(null)" (click)="st.pickNutrient(h.k)">
+          <span class="half__body">
+            <span class="half__name">{{ h.name }}</span>
+            <span class="half__note" [innerHTML]="h.note"></span>
+            <span class="half__short" [innerHTML]="h.short"></span>
+            <span class="half__cta">
+              <span>{{ T.entryCta }}<span class="cta-range"> {{ h.range }}</span></span>
+              <lucide-icon [img]="icons.arrow" [size]="16" aria-hidden="true"></lucide-icon>
+            </span>
+          </span>
+        </button>
+      }
+    </div>
+  </dialog>
+}
+
+@if (st.phase() === 'years') {
+  @let r = run();
+  <div class="intro-catch" aria-hidden="true" (click)="st.skipIntro.update(n => n + 1)"></div>
+  <div class="intro-year" aria-live="off">
+    <span class="iy-m"><span class="iy-in">
+      <span class="intro-year__cap">{{ T.introCap[st.ind()] }}</span>
+      <svg class="iy-spark" aria-hidden="true" [attr.viewBox]="'0 0 ' + r.SW + ' ' + r.SH">
+        <line class="ref" [attr.x1]="r.pad" [attr.x2]="r.SW - r.pad" [attr.y1]="r.zero" [attr.y2]="r.zero" />
+        <path class="ln" [attr.d]="r.path" />
+        <circle class="hd" r="4.5" [attr.cx]="r.hx" [attr.cy]="r.hy" />
+      </svg>
+    </span></span>
+    <span class="iy-m"><span class="iy-in"><span class="iy-row"><span class="iy-num">{{ r.tons }}</span><span class="iy-lbl">{{ T.tpy }}</span></span></span></span>
+    <span class="iy-m"><span class="iy-in"><span class="intro-year__y">{{ r.year }}</span></span></span>
+    <span class="iy-m"><span class="iy-in"><span class="iy-row"><span class="iy-num">{{ r.pct }}</span><span class="iy-lbl">{{ T.vsRef }}</span></span></span></span>
+  </div>
+  <app-button extraClass="intro-skip" variant="default" (btnClick)="st.skipIntro.update(n => n + 1)">
+    <span>{{ T.skip }}</span>
+    <lucide-icon [img]="icons.skip" [size]="16" aria-hidden="true"></lucide-icon>
+  </app-button>
+}
