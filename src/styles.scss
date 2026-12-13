@@ -1,2 +1,14 @@
 @use "variables" as *;
 @use "base";
+
+// Map data encodings (hatch fills, edges, labels, intro scrim) that follow the active theme.
+:root {
+  --na-fill: #eef2f7; --na-line: #94a3b8; --na2-fill: #f5f7fb; --na2-line: #cfd8e3;
+  --edge-line: rgba(15, 23, 42, 0.42); --basin-line: #ffffff; --label-halo: rgba(255, 255, 255, 0.92);
+  --entry-scrim: 245, 247, 251;
+}
+:root[data-theme="dark"] {
+  --na-fill: #1f1f1f; --na-line: #5a5a5a; --na2-fill: #141414; --na2-line: #3a3a3a;
+  --edge-line: rgba(255, 255, 255, 0.42); --basin-line: #0d0d0d; --label-halo: rgba(13, 13, 13, 0.88);
+  --entry-scrim: 13, 13, 13;
+}

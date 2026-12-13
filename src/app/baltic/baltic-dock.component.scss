@@ -1,0 +1,39 @@
+@use "variables" as *;
+
+:host { display: flex; flex: 1; min-width: 0; @include respond-to("tablet") { flex: none; } }
+
+.dock {
+  flex: 1;
+  min-width: 0;
+  padding: 12px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-sizing: border-box;
+
+  @include respond-to("mobile") { padding: 10px 12px 12px; gap: 8px; }
+
+  &__top, &__bottom { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  &__bottom { gap: 16px; border-top: 1px solid color("line"); padding-top: 10px; }
+  &__transport { display: flex; align-items: center; gap: 2px; }
+  &__layers { display: flex; align-items: center; gap: 4px; }
+  &__spacer { flex: 1; }
+  &__frame { font-family: var(--font-family-mono); font-size: font-size("md"); color: color("text-bright"); min-width: 84px; }
+  &__title { font-size: font-size("sm"); font-weight: 600; color: color("text-bright"); @include respond-to("desktop") { display: none; } }
+  &__note { font-size: font-size("xs"); color: color("text-note"); line-height: 1.5; max-width: 760px; }
+}
+
+.legend {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: font-size("xxs"); color: color("text-note");
+  &__title { font-weight: 600; color: color("text-desc"); }
+  &__item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; &--note { max-width: 260px; white-space: normal; } }
+  &__ramp { display: flex; flex-direction: column; gap: 3px; min-width: 220px; @include respond-to("mobile") { min-width: 160px; } }
+  &__bar { height: 8px; border-radius: radius("pill"); box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12); }
+  &__ticks { display: flex; justify-content: space-between; font-family: var(--font-family-mono); font-size: 10px; color: color("text-dim"); }
+  &__ends { display: flex; justify-content: space-between; font-size: 10px; color: color("text-dim"); }
+}
+.sw {
+  width: 12px; height: 12px; border-radius: 3px; flex: none; box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12);
+  &--na { background: repeating-linear-gradient(135deg, var(--na-fill) 0 3px, var(--na-line) 3px 4px); }
+  &--na2 { background: repeating-linear-gradient(45deg, var(--na2-fill) 0 3px, var(--na2-line) 3px 4px); }
+}

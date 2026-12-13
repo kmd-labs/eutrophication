@@ -1,6 +1,6 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Settings, Activity, Layers, BookOpen } from 'lucide-angular';
+import { LucideAngularModule, Settings, Activity, Layers, Gauge } from 'lucide-angular';
 import {
   BrandComponent,
   ButtonComponent,
@@ -12,7 +12,6 @@ import {
   SplashComponent,
   SplashService,
   AboutService,
-  TimelineSliderComponent,
   ThemeService,
   TooltipComponent,
   TooltipDirective,
@@ -21,6 +20,13 @@ import {
 } from '@kmd/design-system';
 import { I18nService } from './core/i18n/i18n.service';
 import { Lang } from './core/i18n/i18n.types';
+import { BalticDataService } from './baltic/baltic-data.service';
+import { BalticStateService, View } from './baltic/baltic-state.service';
+import { BalticDockComponent } from './baltic/baltic-dock.component';
+import { BalticMapComponent } from './baltic/baltic-map.component';
+import { DetailCardComponent } from './baltic/detail-card.component';
+import { DistPanelComponent } from './baltic/dist-panel.component';
+import { IntroComponent } from './baltic/intro.component';
 
 @Component({
   selector: 'app-root',
@@ -33,9 +39,13 @@ import { Lang } from './core/i18n/i18n.types';
     DropdownComponent,
     PopupComponent,
     SplashComponent,
-    TimelineSliderComponent,
-    TooltipComponent,
-    TooltipDirective
+      TooltipComponent,
+    TooltipDirective,
+    BalticDockComponent,
+    BalticMapComponent,
+    DetailCardComponent,
+    DistPanelComponent,
+    IntroComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
@@ -49,16 +59,24 @@ export class AppComponent {
   readonly seo = inject(SeoService);
   readonly theme = inject(ThemeService);
 
-  readonly settingsIcon = Settings;
-  readonly bookOpenIcon = BookOpen;
+  readonly data = inject(BalticDataService);
+  readonly st = inject(BalticStateService);
 
-  readonly currentView = signal<string>('primary');
-  readonly sliderValue = signal<number>(0);
+  readonly settingsIcon = Settings;
+  private readonly viewIcons = { inputs: Activity, eqrs: Layers, er: Gauge };
 
   constructor() {
-    this.seo.update({
-      title: 'KMD · Eutrophication',
-      description: 'Nutrient pollution watch'
+    effect(() => {
+      const t = this.i18n.t();
+      this.seo.update({ title: t.docTitle, description: t.stageAriaLabel });
+    });
+    // the intro split screen follows the splash
+    effect(() => {
+      if (!this.splash.visible() && this.st.phase() === 'wait') this.st.phase.set('choose');
+    });
+    this.data.load().catch(e => {
+      console.error(e);
+      this.splash.setError(this.i18n.t().loadFail);
     });
     try {
       const saved = localStorage.getItem('eutrophication.theme');
@@ -87,31 +105,18 @@ export class AppComponent {
         onLangChange: (lang: string) => this.i18n.setLang(lang as Lang)
       },
       size: 'sm',
-      actions: [{ label: computed(() => this.i18n.t().close), variant: 'default' }]
+      actions: [
+        { label: computed(() => this.i18n.t().restart), variant: 'default', onClick: () => this.st.restartIntro() },
+        { label: computed(() => this.i18n.t().close), variant: 'default' }
+      ]
     });
   }
 
-  readonly viewOptions = computed<DropdownOption<string>[]>(() => {
-    const t = this.i18n.t();
-    return [
-      { value: 'primary', label: t.viewPrimary, icon: Activity },
-      { value: 'secondary', label: t.viewSecondary, icon: Layers }
-    ];
-  });
-
-  readonly currentViewIcon = computed(
-    () => this.viewOptions().find(o => o.value === this.currentView())?.icon ?? Activity
+  readonly viewOptions = computed<DropdownOption<string>[]>(() =>
+    Object.entries(this.i18n.t().views).map(([value, [label, badge]]) => ({ value, label, badge, icon: this.viewIcons[value as View] }))
   );
 
-  readonly isPopupOpen = computed(() => this.popup.config() !== null);
+  readonly currentViewIcon = computed(() => this.viewIcons[this.st.view()]);
 
-  openGlossary() {
-    this.popup.open({
-      id: 'glossary',
-      title: computed(() => this.i18n.t().glossary),
-      description: computed(() => this.i18n.t().glossaryDesc),
-      size: 'md',
-      actions: [{ label: computed(() => this.i18n.t().close), variant: 'default' }]
-    });
-  }
+  readonly isPopupOpen = computed(() => this.popup.config() !== null);
 }

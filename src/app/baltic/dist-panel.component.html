@@ -1,0 +1,19 @@
+@let v = vm();
+<section class="dist glass-panel" aria-labelledby="distTitle">
+  <div class="dist__title" id="distTitle">{{ v.title }}</div>
+  <div><span class="dist__kpi">{{ v.kpi }}</span> <span class="dist__kpi-label">{{ v.label }}</span></div>
+  @if (st.isInputs()) {
+    <app-series-chart [nut]="st.ind()" [comp]="st.comp()" basin="BAS" [height]="104"></app-series-chart>
+  } @else {
+    <div class="crow-wrap">
+      @for (r of v.rows; track r.name) {
+        <div class="crow">
+          <span class="sw" [style.background]="r.color"></span>
+          <span>{{ r.name }}</span>
+          <span class="crow__bar"><span [style.width.%]="r.w" [style.background]="r.color"></span></span>
+          <span class="mono crow__n">{{ r.n }}</span>
+        </div>
+      }
+    </div>
+  }
+</section>
