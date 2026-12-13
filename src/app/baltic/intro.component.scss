@@ -20,6 +20,7 @@ $scrim: var(--entry-scrim, 245, 247, 251);
     padding: 20px 24px; pointer-events: none; transition: opacity 0.3s ease;
     > * { pointer-events: auto; }
   }
+  &__controls { display: flex; align-items: center; gap: 8px; }
   &__logo { height: 20px; width: auto; display: block; }
   &__divider {
     position: absolute; top: 0; bottom: 0; left: var(--split, 50%); z-index: 3; width: 1px; pointer-events: none;

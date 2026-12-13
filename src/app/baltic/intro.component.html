@@ -8,7 +8,10 @@
     </div>
     <div class="entry__bar">
       <img class="entry__logo" [src]="theme.logoSrc()" alt="KMD" />
-      <app-switcher [options]="langOptions" [value]="i18n.lang()" [ariaLabel]="T.changeLanguage" (valueChange)="setLang($event)"></app-switcher>
+      <div class="entry__controls">
+        <app-switcher [options]="themeOptions()" [value]="theme.mode()" [iconOnly]="true" [ariaLabel]="T.themeLabel" (valueChange)="setTheme($event)"></app-switcher>
+        <app-switcher [options]="langOptions" [value]="i18n.lang()" [ariaLabel]="T.changeLanguage" (valueChange)="setLang($event)"></app-switcher>
+      </div>
     </div>
     <i class="entry__divider" aria-hidden="true"></i>
     <div class="halves">
