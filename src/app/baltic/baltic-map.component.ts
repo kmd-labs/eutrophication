@@ -58,6 +58,13 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   private hoverId = -1;
   private hoverRiv: Path2D | null = null;
   private drawQueued = false;
+  // cached bitmap of the heavy layers (lakes, catchments, rivers, divides), reused while zooming
+  private base = document.createElement('canvas');
+  private baseT = d3.zoomIdentity;
+  private baseKey: any[] = [];
+  private baseDirty = true;
+  private zooming = false;
+  private zoomT: any = 0;
 
   // level of detail
   private FULL: any = null;
@@ -145,6 +152,8 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     this.zoom = d3.zoom().scaleExtent([0.3, 24]).on('zoom', (e: any) => {
       this.zt = e.transform;
       this.scheduleLOD();
+      this.zooming = true; clearTimeout(this.zoomT);
+      this.zoomT = setTimeout(() => { this.zooming = false; this.baseDirty = true; this.scheduleDraw(); }, 150);
       d3.select('#hatch').attr('patternTransform', `rotate(135) scale(${1 / e.transform.k})`);
       d3.select('#hatch-light').attr('patternTransform', `rotate(45) scale(${1 / e.transform.k})`);
       this.zoomLayer.attr('transform', e.transform);
@@ -171,6 +180,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     removeEventListener('resize', this.onResize);
     this.ro?.disconnect();
     cancelAnimationFrame(this.raf);
+    clearTimeout(this.zoomT);
   }
 
   @HostListener('window:keydown.escape')
@@ -432,6 +442,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     const land = new Path2D();
     d3.geoPath(this.projection, land as any)(this.data.LAND);
     this.P2 = { land };
+    this.baseDirty = true;
     const C = this.CATCH;
     if (!C) return;
     const P2 = this.P2, proj = this.projection;
@@ -460,16 +471,34 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     ctx.fillStyle = M.land; ctx.fill(P2.land, 'evenodd');
     ctx.strokeStyle = M.landLine; ctx.lineWidth = 0.6 / k; ctx.stroke(P2.land);
     if (!P2.catch) return;
-    ctx.fillStyle = M.lakes; ctx.fill(P2.lakes, 'evenodd');
-    if (layers.catch) { ctx.strokeStyle = M.catch; ctx.lineWidth = 0.5 / k; ctx.stroke(P2.all); }
-    if (layers.rivers) P2.riv.forEach((r: any) => { ctx.strokeStyle = r.cls === 0 ? M.riv0 : M.riv; ctx.lineWidth = (RW[r.cls] * Math.sqrt(k)) / k; ctx.stroke(r.p); });
-    if (layers.catch) { ctx.strokeStyle = M.divide; ctx.lineWidth = 1.15 / k; Object.values(P2.div).forEach((p: any) => ctx.stroke(p)); }
+    if (layers.catch || layers.rivers) {
+      // inputs that change the bitmap: colours, layer toggles, canvas size
+      const key = [M, layers, cv.width, cv.height];
+      if (key.some((v, i) => v !== this.baseKey[i])) { this.baseKey = key; this.baseDirty = true; }
+      if (this.baseDirty && !this.zooming) this.renderBase();
+      const b = this.baseT, s = zt.k / b.k;
+      // shortcut: zooming out shows empty margins beyond the cached bitmap until it settles, upgrade is to render the bitmap with a margin
+      ctx.setTransform(s, 0, 0, s, dpr * (zt.x - s * b.x), dpr * (zt.y - s * b.y)); ctx.drawImage(this.base, 0, 0);
+      ctx.setTransform(dpr * k, 0, 0, dpr * k, dpr * zt.x, dpr * zt.y);
+    } else { ctx.fillStyle = M.lakes; ctx.fill(P2.lakes, 'evenodd'); }
     const sb = this.st.basin();
     if (layers.catch && this.isInputs && sb && P2.div[sb]) { ctx.fillStyle = M.selFill; ctx.fill(P2.div[sb], 'evenodd'); ctx.strokeStyle = M.accent; ctx.lineWidth = 2 / k; ctx.stroke(P2.div[sb]); }
     if (layers.catch && this.hoverId >= 0) {
       ctx.fillStyle = M.accentFill; ctx.fill(P2.catch[this.hoverId], 'evenodd'); ctx.strokeStyle = M.accent; ctx.lineWidth = 1.4 / k; ctx.stroke(P2.catch[this.hoverId]);
       if (this.hoverRiv) { ctx.strokeStyle = M.hovRiv; ctx.lineWidth = (1.3 * Math.sqrt(k)) / k; ctx.stroke(this.hoverRiv); }
     }
+  }
+  private renderBase() {
+    const { base, cv, zt, P2 } = this, dpr = devicePixelRatio || 1, k = zt.k, M = this.st.scales().map, layers = this.st.layers();
+    if (base.width !== cv.width || base.height !== cv.height) { base.width = cv.width; base.height = cv.height; }
+    const c = base.getContext('2d')!;
+    c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, base.width, base.height);
+    c.setTransform(dpr * k, 0, 0, dpr * k, dpr * zt.x, dpr * zt.y); c.lineJoin = 'round'; c.lineCap = 'round';
+    c.fillStyle = M.lakes; c.fill(P2.lakes, 'evenodd');
+    if (layers.catch) { c.strokeStyle = M.catch; c.lineWidth = 0.5 / k; c.stroke(P2.all); }
+    if (layers.rivers) P2.riv.forEach((r: any) => { c.strokeStyle = r.cls === 0 ? M.riv0 : M.riv; c.lineWidth = (RW[r.cls] * Math.sqrt(k)) / k; c.stroke(r.p); });
+    if (layers.catch) { c.strokeStyle = M.divide; c.lineWidth = 1.15 / k; Object.values(P2.div).forEach((p: any) => c.stroke(p)); }
+    this.baseT = zt; this.baseDirty = false;
   }
   private catchAt(ev: MouseEvent) {
     const P2 = this.P2;
