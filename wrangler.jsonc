@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "eutrophication",
+  "compatibility_date": "2026-12-13",
+  "assets": {
+    "directory": "./dist/eutrophication/browser",
+    "not_found_handling": "single-page-application"
+  },
+  "previews": {}
+}
