@@ -113,6 +113,8 @@ export class BalticStateService {
   restartIntro() {
     if (this.phase() !== 'off') return;
     this.clearSelection();
+    // start from an uncluttered map: hide catchments and rivers
+    this.layers.set({ catch: false, rivers: false });
     this.introPick.set(null);
     this.introLean.set(null);
     this.split.set(50);
