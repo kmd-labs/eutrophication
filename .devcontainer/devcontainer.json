@@ -1,0 +1,25 @@
+{
+  "name": "Eutrophication (Dev Container)",
+  "build": {
+    "dockerfile": "Dockerfile",
+    "context": "..",
+    "args": {
+      "AI_AGENT": "claude"
+    }
+  },
+  "runArgs": [
+    "--name",
+    "eutrophication"
+  ],
+  "workspaceFolder": "/workspace",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind,consistency=delegated",
+  "mounts": [
+    "source=claude-config-${localWorkspaceFolderBasename},target=/home/node/.claude,type=volume"
+  ],
+  "forwardPorts": [
+    4200,
+    9876
+  ],
+  "remoteUser": "node",
+  "postCreateCommand": "git submodule update --init --recursive 2>/dev/null || true; [ -f package.json ] && npm install --legacy-peer-deps || true"
+}
