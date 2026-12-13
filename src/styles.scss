@@ -1,14 +1,20 @@
+@use "sass:color";
 @use "variables" as *;
 @use "base";
 
 // Map data encodings (hatch fills, edges, labels, intro scrim) that follow the active theme.
+// Every value is a design-system token (palette()/midnight() resolve at build time).
 :root {
-  --na-fill: #eef2f7; --na-line: #94a3b8; --na2-fill: #f5f7fb; --na2-line: #cfd8e3;
-  --edge-line: rgba(15, 23, 42, 0.42); --basin-line: #ffffff; --label-halo: rgba(255, 255, 255, 0.92);
-  --entry-scrim: 245, 247, 251;
+  --na-fill: #{palette("neutral-100")}; --na-line: #{palette("neutral-400")};
+  --na2-fill: #{palette("neutral-50")}; --na2-line: #{palette("neutral-300")};
+  --edge-line: #{rgba(palette("neutral-900"), 0.42)}; --unit-line: #{rgba(palette("neutral-900"), 0.22)};
+  --basin-line: #{palette("neutral-0")}; --label-halo: #{rgba(palette("neutral-0"), 0.92)};
+  --entry-scrim: #{color.channel(palette("neutral-50"), "red")}, #{color.channel(palette("neutral-50"), "green")}, #{color.channel(palette("neutral-50"), "blue")};
 }
 :root[data-theme="dark"] {
-  --na-fill: #1f1f1f; --na-line: #5a5a5a; --na2-fill: #141414; --na2-line: #3a3a3a;
-  --edge-line: rgba(255, 255, 255, 0.42); --basin-line: #0d0d0d; --label-halo: rgba(13, 13, 13, 0.88);
-  --entry-scrim: 13, 13, 13;
+  --na-fill: #{midnight(700)}; --na-line: #{midnight(500)};
+  --na2-fill: #{midnight(850)}; --na2-line: #{midnight(600)};
+  --edge-line: #{rgba(palette("neutral-0"), 0.42)}; --unit-line: #{rgba(palette("neutral-0"), 0.22)};
+  --basin-line: #{midnight(900)}; --label-halo: #{rgba(midnight(900), 0.88)};
+  --entry-scrim: #{color.channel(midnight(900), "red")}, #{color.channel(midnight(900), "green")}, #{color.channel(midnight(900), "blue")};
 }

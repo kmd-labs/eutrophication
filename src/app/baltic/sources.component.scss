@@ -1,0 +1,16 @@
+@use "variables" as *;
+:host { display: block; text-align: left; font-size: font-size("sm"); line-height: 1.5; color: color("text-desc"); }
+p, dl, ul { margin: 0; }
+.intro { margin-bottom: 4px; }
+.tabs { display: block; margin-bottom: 14px; }
+:host h3 { margin: 16px 0 6px; font-size: font-size("xxs"); font-weight: 700; color: color("text-dim"); text-transform: uppercase; letter-spacing: 0.05em; }
+dl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 8px 14px; }
+dt { font-weight: 600; color: color("text-bright"); }
+dd { margin: 0; }
+.meta { font-size: font-size("xs"); color: color("text-note"); }
+.callout { padding: 10px 12px; border-radius: radius("sm"); border: 1px solid color("line"); background: color("panel-bg-solid"); }
+ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; }
+a { color: color("link-color"); word-break: break-all; text-decoration: none; }
+a:hover { text-decoration: underline; }
+@include respond-to("mobile") { dl { grid-template-columns: 1fr; gap: 0; } dd { margin-bottom: 8px; } }
+  

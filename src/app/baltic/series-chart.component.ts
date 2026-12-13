@@ -83,6 +83,6 @@ export class SeriesChartComponent implements OnDestroy {
           `<b>${YEARS[i]} · ${T.basins[b]}</b><div>${(T.comp as any)[comp]}: <b>${st.fmtT(data[i])} ${T.tpy}</b></div><div>${T.vsRef}: <b>${st.fmtP((data[i] / ref - 1) * 100)}</b></div>` });
       })
       .on('mouseleave', () => { hov.style('display', 'none'); this.tip.hide(); })
-      .on('click', (ev: MouseEvent) => { st.stop(); st.setYear(idx(ev)); });
+      .on('click', (ev: MouseEvent) => st.setYear(idx(ev)));
   }
 }

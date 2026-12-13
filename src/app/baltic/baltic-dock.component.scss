@@ -1,6 +1,6 @@
 @use "variables" as *;
 
-:host { display: flex; flex: 1; min-width: 0; @include respond-to("tablet") { flex: none; } }
+:host { display: flex; flex: 0 1 740px; min-width: 0; position: relative; @include respond-to("tablet") { flex: none; width: min(740px, 100%); } }
 
 .dock {
   flex: 1;
@@ -13,21 +13,47 @@
 
   @include respond-to("mobile") { padding: 10px 12px 12px; gap: 8px; }
 
-  &__top, &__bottom { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  &__bottom { gap: 16px; border-top: 1px solid color("line"); padding-top: 10px; }
-  &__transport { display: flex; align-items: center; gap: 2px; }
-  &__layers { display: flex; align-items: center; gap: 4px; }
+  &__top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  &__top { gap: 12px 20px; border-bottom: 1px solid color("line"); padding-bottom: 10px; }
+  &__tools { margin-left: auto; gap: 16px; }
+  &__group { display: flex; align-items: center; gap: 4px; }
+  &__options { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; border-top: 1px solid color("line"); padding-top: 10px; }
+  // status views: layer buttons split the width, a rule, then the full-width scope switcher
+  &__options--stacked {
+    flex-direction: column; align-items: stretch; gap: 10px;
+    .dock__map-layers { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .dock__map-layers app-button { display: block; }
+    .dock__map-layers app-button ::ng-deep .btn { width: 100%; justify-content: center; }
+  }
+  &__rule { height: 1px; background: color("line"); }
+  &__map-layers { display: flex; align-items: center; gap: 4px; }
+  &__layer-dot { width: 8px; height: 8px; border-radius: 50%; flex: none; }
+  @include respond-to("mobile") {
+    &__top { flex-wrap: nowrap; gap: 10px; }
+  }
+  &__layers-content { display: flex; flex-direction: column; gap: 10px; text-align: left; width: 280px; max-width: calc(100vw - 32px); padding: 4px; }
+  &__layers-section { display: flex; flex-direction: column; gap: 6px; }
+  &__layers-title { font-size: font-size("xxs"); font-weight: 700; color: color("text-dim"); text-transform: uppercase; letter-spacing: 0.05em; }
+  &__layers-divider { height: 1px; background: color("line"); }
+  &__layers-note { margin: 0; font-size: font-size("xxs"); color: color("text-note"); line-height: 1.4; }
+  &__comp { display: flex; flex-direction: column; gap: 2px; }
+  &__comp-item {
+    display: flex; flex-direction: column; gap: 1px; text-align: left; padding: 6px 10px; border: 1px solid transparent;
+    border-radius: radius("sm"); background: transparent; color: color("text-main"); font-family: inherit; cursor: pointer;
+    &:hover { background: color("btn-hover"); }
+    &.is-active { background: color("btn-play-active"); border-color: color("btn-play-border"); }
+  }
+  &__comp-name { font-size: font-size("sm"); font-weight: 600; }
+  &__comp-desc { font-size: font-size("xxs"); color: color("text-dim"); line-height: 1.35; }
   &__spacer { flex: 1; }
-  &__frame { font-family: var(--font-family-mono); font-size: font-size("md"); color: color("text-bright"); min-width: 84px; }
-  &__title { font-size: font-size("sm"); font-weight: 600; color: color("text-bright"); @include respond-to("desktop") { display: none; } }
   &__note { font-size: font-size("xs"); color: color("text-note"); line-height: 1.5; max-width: 760px; }
 }
 
 .legend {
   display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: font-size("xxs"); color: color("text-note");
   &__title { font-weight: 600; color: color("text-desc"); }
-  &__item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; &--note { max-width: 260px; white-space: normal; } }
-  &__ramp { display: flex; flex-direction: column; gap: 3px; min-width: 220px; @include respond-to("mobile") { min-width: 160px; } }
+  &__item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; &--note { flex-basis: 100%; white-space: normal; } }
+  &__ramp { display: flex; flex-direction: column; gap: 3px; flex: 1 1 100%; min-width: 0; }
   &__bar { height: 8px; border-radius: radius("pill"); box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.12); }
   &__ticks { display: flex; justify-content: space-between; font-family: var(--font-family-mono); font-size: 10px; color: color("text-dim"); }
   &__ends { display: flex; justify-content: space-between; font-size: 10px; color: color("text-dim"); }
@@ -37,3 +63,12 @@
   &--na { background: repeating-linear-gradient(135deg, var(--na-fill) 0 3px, var(--na-line) 3px 4px); }
   &--na2 { background: repeating-linear-gradient(45deg, var(--na2-fill) 0 3px, var(--na2-line) 3px 4px); }
 }
+
+// Floating re-centre control (shown only after zooming/panning away from the default framing)
+.recenter {
+  position: absolute; right: 0; bottom: calc(100% + 12px); padding: 4px; border-radius: radius("pill");
+  animation: recenter-in 0.25s ease both;
+  @include respond-to("tablet") { bottom: calc(100% + 8px); }
+}
+@keyframes recenter-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .recenter { animation: none; } }

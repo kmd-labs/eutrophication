@@ -1,6 +1,6 @@
 @let T = i18n.t();
 @if (st.phase() === 'choose') {
-  <dialog #dlg class="entry" aria-labelledby="entryHead" (cancel)="$event.preventDefault()" [class.is-leaving]="st.introPick()" [class.entry--lean-N]="st.introLean() === 'N'" [class.entry--lean-P]="st.introLean() === 'P'"
+  <dialog #dlg class="entry" aria-labelledby="entryHead" tabindex="-1" (cancel)="$event.preventDefault()" [class.is-leaving]="st.introPick()" [class.entry--lean-N]="st.introLean() === 'N'" [class.entry--lean-P]="st.introLean() === 'P'"
 >
     <div class="entry__title">
       <h1 class="entry__h" id="entryHead">{{ T.entryHead }}</h1>
@@ -8,7 +8,10 @@
     </div>
     <div class="entry__bar">
       <img class="entry__logo" [src]="theme.logoSrc()" alt="KMD" />
-      <app-switcher [options]="langOptions" [value]="i18n.lang()" [ariaLabel]="T.changeLanguage" (valueChange)="setLang($event)"></app-switcher>
+      <div class="entry__controls">
+        <app-switcher [options]="themeOptions()" [value]="theme.mode()" [iconOnly]="true" [ariaLabel]="T.themeLabel" (valueChange)="setTheme($event)"></app-switcher>
+        <app-switcher [options]="langOptions" [value]="i18n.lang()" [ariaLabel]="T.changeLanguage" (valueChange)="setLang($event)"></app-switcher>
+      </div>
     </div>
     <i class="entry__divider" aria-hidden="true"></i>
     <div class="halves">

@@ -1,7 +1,7 @@
 @let t = i18n.t();
 
 <main class="viewport" [class.viewport--intro]="st.phase() !== 'off'" [style.--split.%]="st.split()">
-  <app-splash (revealed)="splash.finish()"></app-splash>
+  <app-splash></app-splash>
 
   <!-- Top HUD: Left Logotype + Language, Right View Switcher -->
   <header class="header" [class.header--popup-open]="isPopupOpen()">
@@ -26,6 +26,18 @@
     </div>
 
     <div class="header__right">
+      <div class="header__sources glass-panel">
+        <app-button
+          variant="ghost"
+          [size]="bp.mobileLandscape() ? 'sm' : 'md'"
+          [iconOnly]="bp.mobile()"
+          [ariaLabel]="t.popTitle"
+          [appTooltip]="t.popTitle"
+          (btnClick)="openSources()">
+          <lucide-icon [img]="sourcesIcon" [size]="16" aria-hidden="true"></lucide-icon>
+          @if (!bp.mobile()) { <span>{{ t.popTitle }}</span> }
+        </app-button>
+      </div>
       <div class="header__view glass-panel">
         <app-dropdown
           variant="ghost"
@@ -48,8 +60,6 @@
   </section>
 
   @if (data.ready()) {
-    @if (st.phase() === 'off') { <app-detail-card></app-detail-card> }
-
     <!-- Bottom Dock: transport, layers, timeline, legend + distribution panel -->
     <footer class="dock-wrap">
       <app-baltic-dock></app-baltic-dock>

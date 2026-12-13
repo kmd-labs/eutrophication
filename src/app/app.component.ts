@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Settings, Activity, Layers, Gauge } from 'lucide-angular';
+import { LucideAngularModule, Settings, BookMarked, Activity, Layers, Gauge } from 'lucide-angular';
 import {
   BrandComponent,
   ButtonComponent,
@@ -24,9 +24,10 @@ import { BalticDataService } from './baltic/baltic-data.service';
 import { BalticStateService, View } from './baltic/baltic-state.service';
 import { BalticDockComponent } from './baltic/baltic-dock.component';
 import { BalticMapComponent } from './baltic/baltic-map.component';
-import { DetailCardComponent } from './baltic/detail-card.component';
+import { bindDetailPopup } from './baltic/detail-card.component';
 import { DistPanelComponent } from './baltic/dist-panel.component';
 import { IntroComponent } from './baltic/intro.component';
+import { SourcesComponent } from './baltic/sources.component';
 
 @Component({
   selector: 'app-root',
@@ -43,7 +44,6 @@ import { IntroComponent } from './baltic/intro.component';
     TooltipDirective,
     BalticDockComponent,
     BalticMapComponent,
-    DetailCardComponent,
     DistPanelComponent,
     IntroComponent
   ],
@@ -63,16 +63,18 @@ export class AppComponent {
   readonly st = inject(BalticStateService);
 
   readonly settingsIcon = Settings;
+  readonly sourcesIcon = BookMarked;
   private readonly viewIcons = { inputs: Activity, eqrs: Layers, er: Gauge };
 
   constructor() {
+    bindDetailPopup();
     effect(() => {
       const t = this.i18n.t();
       this.seo.update({ title: t.docTitle, description: t.stageAriaLabel });
     });
-    // the intro split screen follows the splash
+    // the intro split screen fades in as the splash fades out (no bare-map moment between them)
     effect(() => {
-      if (!this.splash.visible() && this.st.phase() === 'wait') this.st.phase.set('choose');
+      if ((this.splash.fading() || !this.splash.visible()) && this.st.phase() === 'wait') this.st.phase.set('choose');
     });
     this.data.load().catch(e => {
       console.error(e);
@@ -82,6 +84,16 @@ export class AppComponent {
       const saved = localStorage.getItem('eutrophication.theme');
       if (saved === 'dark' || saved === 'light') this.theme.setMode(saved);
     } catch {}
+  }
+
+  openSources() {
+    this.popup.open({
+      id: 'sources',
+      title: computed(() => this.i18n.t().popTitle),
+      component: SourcesComponent,
+      size: 'lg',
+      actions: [{ label: computed(() => this.i18n.t().close), variant: 'default' }]
+    });
   }
 
   openSettings() {
@@ -113,7 +125,7 @@ export class AppComponent {
   }
 
   readonly viewOptions = computed<DropdownOption<string>[]>(() =>
-    Object.entries(this.i18n.t().views).map(([value, [label, badge]]) => ({ value, label, badge, icon: this.viewIcons[value as View] }))
+    Object.entries(this.i18n.t().views).map(([value, [label, description]]) => ({ value, label, description, icon: this.viewIcons[value as View] }))
   );
 
   readonly currentViewIcon = computed(() => this.viewIcons[this.st.view()]);

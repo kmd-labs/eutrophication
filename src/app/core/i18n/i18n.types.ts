@@ -26,10 +26,6 @@ export interface Dict {
   indLong: { N: string; P: string };
   indLabel: string;
   reset: string;
-  prev: string;
-  next: string;
-  play: string;
-  pause: string;
   slider: string;
   views: Record<string, [string, string]>;
   comp: { norm: string; total: string; water: string; air: string };
@@ -41,7 +37,6 @@ export interface Dict {
   refPeriod: string;
   vsRef: string;
   tpy: string;
-  legendInputs: string;
   less: string;
   more: string;
   classes: Record<string, string>;
@@ -55,8 +50,6 @@ export interface Dict {
   distInputs: string;
   distHolas: string;
   kpiGood: string;
-  clickBasin: string;
-  clickUnit: string;
   fields: { eqrs: string; er: string; es: string; et: string; tc: string; nobs: string; period: string; months: string; depth: string };
   bfields: { value: string; ref: string; chg: string; water: string; air: string; flow: string };
   achieve: string;
@@ -80,9 +73,6 @@ export interface Dict {
   classHead: string;
   classText: string;
   attrHead: string;
-  srcHead: string;
-  src1: string;
-  src2: string;
   gloss: Record<string, string>;
   countries: Record<string, string>;
   tcCls: Record<string, string>;
@@ -100,6 +90,7 @@ export interface Dict {
   entrySub: string;
   entryCta: string;
   skip: string;
+  showDetails: string;
   introCap: { N: string; P: string };
   layerCatch: string;
   layerRivers: string;
@@ -121,4 +112,14 @@ export interface Dict {
   gCatchH: string;
   gCatch: string;
   ctryName: Record<string, string>;
+  layerSecScale: string;
+  layerSecComp: string;
+  layerSecMap: string;
+  layerSecScope: string;
+  sources: {
+    title: string; intro: string;
+    dataH: string; rows: { layer: string; dataset: string; provider: string; period: string }[];
+    readH: string; read: string;
+    refsH: string; refs: string[];
+  };
 }

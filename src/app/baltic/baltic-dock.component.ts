@@ -1,20 +1,19 @@
+import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import * as d3 from 'd3';
-import { BookOpen, ChevronLeft, ChevronRight, LocateFixed, LucideAngularModule, Pause, Play } from 'lucide-angular';
+import { LocateFixed, LucideAngularModule, Palette } from 'lucide-angular';
 import {
-  BadgeComponent, ButtonComponent, PopupService, SwitcherComponent, SwitcherOption, TimelineMarker,
-  TimelineSliderComponent, ToggleComponent
-} from '@kmd/design-system';
+  ButtonComponent, DropdownComponent, SwitcherComponent, SwitcherOption, TimelineMarker,
+  TimelineSliderComponent } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
 import { BalticDataService, COMPS, INDS } from './baltic-data.service';
 import { BalticStateService, CLASSES, Scope } from './baltic-state.service';
-import { GlossaryComponent } from './glossary.component';
 
-/** Bottom dock: transport, indicator/component/scope switchers, layers, timeline and legend. */
+/** Bottom dock: indicator switcher, timeline with transport, legend, and the Layers dropdown (component, map layers, scope). */
 @Component({
   selector: 'app-baltic-dock',
   standalone: true,
-  imports: [LucideAngularModule, BadgeComponent, ButtonComponent, SwitcherComponent, TimelineSliderComponent, ToggleComponent],
+  imports: [NgTemplateOutlet, LucideAngularModule, ButtonComponent, DropdownComponent, SwitcherComponent, TimelineSliderComponent],
   templateUrl: './baltic-dock.component.html',
   styleUrl: './baltic-dock.component.scss'
 })
@@ -22,24 +21,28 @@ export class BalticDockComponent {
   readonly i18n = inject(I18nService);
   readonly st = inject(BalticStateService);
   readonly data = inject(BalticDataService);
-  private readonly popup = inject(PopupService);
 
-  readonly icons = { prev: ChevronLeft, next: ChevronRight, play: Play, pause: Pause, reset: LocateFixed, book: BookOpen };
-  readonly OK = 'var(--color-success-700)';
+  readonly icons = { reset: LocateFixed, scale: Palette };
 
   readonly indOptions = computed<SwitcherOption<string>[]>(() => INDS.map(k => ({ value: k, label: this.i18n.t().ind[k] })));
   readonly compOptions = computed<SwitcherOption<string>[]>(() => COMPS.map(k => ({ value: k, label: this.i18n.t().comp[k], tooltip: this.i18n.t().compLong[k] })));
   readonly scopeOptions = computed<SwitcherOption<string>[]>(() => (['all', 'os', 'coast'] as Scope[]).map(k => ({ value: k, label: this.i18n.t().scope[k] })));
 
-  /** Every 5th year plus the ends (an end replaces a 5th year closer than 3 years). */
+  /** Every 5th year plus the ends; a 5th year less than 5 years before the last is dropped. */
   readonly markers = computed<TimelineMarker[]>(() => {
     const ys = this.data.YEARS, last = ys[ys.length - 1];
     const marks = [...new Set(ys.filter(y => y % 5 === 0).concat([ys[0], last]))].sort((a, b) => a - b)
-      .filter(y => y === last || last - y >= 3 || y % 5 !== 0);
+      .filter(y => y === last || last - y >= 5); // the end label sits inside the edge, so keep its neighbour a full step away
     return marks.map(y => ({ id: String(y), value: ys.indexOf(y), label: String(y), active: ys.indexOf(y) === this.st.yi() }));
   });
 
-  readonly frameLabel = computed(() => (this.st.isInputs() ? String(this.data.YEARS[this.st.yi()]) : '2016–2021'));
+
+  // each year coloured like the map: Baltic-wide change vs the reference period for the current N/P and component
+  readonly trackGradient = computed(() => {
+    const st = this.st, d = this.data, sc = st.scales().pScale, last = d.NY - 1;
+    const stops = d.YEARS.map((_, i) => `${sc(d.pct(st.ind(), st.comp(), 'BAS', i))} ${((i / last) * 100).toFixed(1)}%`);
+    return `linear-gradient(90deg, ${stops.join(', ')})`;
+  });
 
   readonly legend = computed(() => {
     const st = this.st, sc = st.scales(), view = st.view();
@@ -61,19 +64,9 @@ export class BalticDockComponent {
     ].map(l => ({ ...l, disabled: s !== 'ready', tip: s === 'loading' ? T.loadingCatch : s === 'error' ? T.errCatch : null }));
   });
 
-  onSlide(v: number) { this.st.stop(); this.st.setYear(Math.round(v)); }
-  onMarker(m: TimelineMarker) { this.st.stop(); this.st.setYear(m.value); }
-  step(d: number) { this.st.stop(); this.st.setYear(this.st.yi() + d); }
+  onSlide(v: number) { this.st.setYear(Math.round(v)); }
+  onMarker(m: TimelineMarker) { this.st.setYear(m.value); }
   onComp(v: string | undefined) { this.st.comp.set(v as any); }
   onScope(v: string | undefined) { this.st.scope.set(v as Scope); }
 
-  openGlossary() {
-    this.popup.open({
-      id: 'glossary',
-      title: computed(() => this.i18n.t().popTitle),
-      component: GlossaryComponent,
-      size: 'lg',
-      actions: [{ label: computed(() => this.i18n.t().close), variant: 'default' }]
-    });
-  }
 }

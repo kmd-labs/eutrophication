@@ -1,6 +1,6 @@
 import { Component, ElementRef, computed, effect, inject, viewChild } from '@angular/core';
-import { ArrowRight, LucideAngularModule, SkipForward } from 'lucide-angular';
-import { ButtonComponent, SwitcherComponent, SwitcherOption, ThemeService } from '@kmd/design-system';
+import { ArrowRight, LucideAngularModule, Moon, SkipForward, Sun } from 'lucide-angular';
+import { ButtonComponent, SwitcherComponent, SwitcherOption, ThemeMode, ThemeService } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
 import { Lang } from '../core/i18n/i18n.types';
 import { BalticDataService, INDS } from './baltic-data.service';
@@ -27,12 +27,27 @@ export class IntroComponent {
     // native modal dialog: inert page, focus containment and top layer; Esc is ignored (a choice is required)
     effect(() => {
       const el = this.dlg()?.nativeElement;
-      if (el && !el.open) el.showModal();
+      // focus the dialog itself, not its first control (the theme switcher)
+      if (el && !el.open) { el.showModal(); el.focus(); }
     });
   }
 
   readonly langOptions: SwitcherOption<string>[] = this.i18n.langs.map(l => ({ value: l, label: l.toUpperCase() }));
   setLang(l: string | undefined) { if (l) this.i18n.setLang(l as Lang); }
+
+  readonly themeOptions = computed<SwitcherOption<ThemeMode>[]>(() => {
+    const T = this.i18n.t();
+    return [
+      { value: 'light', label: T.themeLight, icon: Sun, tooltip: T.themeLight },
+      { value: 'dark', label: T.themeDark, icon: Moon, tooltip: T.themeDark }
+    ];
+  });
+  // same key as the Settings popup, so both stay in sync
+  setTheme(m: ThemeMode | undefined) {
+    if (!m) return;
+    this.theme.setMode(m);
+    try { localStorage.setItem('eutrophication.theme', m); } catch {}
+  }
 
   readonly sub = computed(() => this.i18n.t().entrySub.replace('{y}', String(this.data.YEARS[this.data.NY - 1])));
 
