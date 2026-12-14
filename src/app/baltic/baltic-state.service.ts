@@ -1,4 +1,5 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
+import { isAtMost } from '@kmd/design-system/utils/breakpoints';
 import * as d3 from 'd3';
 import { ThemeService } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
@@ -125,7 +126,8 @@ export class BalticStateService {
   lean(k: Nut | null) {
     if (this.introPick()) return;
     this.introLean.set(k);
-    this.split.set(k === 'N' ? 58 : k === 'P' ? 42 : 50);
+    // phones keep 50/50: the text there is sized to half the screen, a 42% half would squeeze it
+    this.split.set(!k || isAtMost('mobile') ? 50 : k === 'N' ? 58 : 42);
   }
   clearSelection() { this.unit.set(null); this.basin.set(null); this.pin.set(null); }
   toggleLayer(k: 'catch' | 'rivers') { this.layers.update(l => ({ ...l, [k]: !l[k] })); }
