@@ -24,7 +24,7 @@ import { BalticDataService } from './baltic/baltic-data.service';
 import { BalticStateService, View } from './baltic/baltic-state.service';
 import { BalticDockComponent } from './baltic/baltic-dock.component';
 import { BalticMapComponent } from './baltic/baltic-map.component';
-import { bindDetailPopup } from './baltic/detail-card.component';
+import { PinCardComponent } from './baltic/pin-card.component';
 import { IntroComponent } from './baltic/intro.component';
 import { SourcesComponent } from './baltic/sources.component';
 
@@ -43,7 +43,8 @@ import { SourcesComponent } from './baltic/sources.component';
     TooltipDirective,
     BalticDockComponent,
     BalticMapComponent,
-    IntroComponent
+    IntroComponent,
+    PinCardComponent
   ],
   templateUrl: './app.component.html',
   styleUrl: './app.component.scss'
@@ -65,7 +66,6 @@ export class AppComponent {
   private readonly viewIcons = { inputs: Activity, eqrs: Layers, er: Gauge };
 
   constructor() {
-    bindDetailPopup();
     effect(() => {
       const t = this.i18n.t();
       this.seo.update({ title: t.docTitle, description: t.stageAriaLabel });

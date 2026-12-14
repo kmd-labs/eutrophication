@@ -88,7 +88,8 @@ export interface Dict {
   entrySub: string;
   entryCta: string;
   skip: string;
-  showDetails: string;
+  showMore: string;
+  showLess: string;
   introCap: { N: string; P: string };
   layerCatch: string;
   layerRivers: string;

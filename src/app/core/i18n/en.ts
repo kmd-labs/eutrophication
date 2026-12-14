@@ -178,7 +178,8 @@ export const EN: Dict = {
   entrySub: 'Nitrogen and phosphorus inputs, data up to {y}, compared with the <span class="nw">1997–2003</span> reference period<br>Interactive geovisualization based on HELCOM data',
   entryCta: 'See the change',
   skip: 'Skip',
-  showDetails: 'Show details',
+  showMore: 'Show more',
+  showLess: 'Show less',
   introCap: {
     N: 'Nitrogen input · normalized',
     P: 'Phosphorus input · normalized'

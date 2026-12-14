@@ -1,0 +1,21 @@
+@use "variables" as *;
+
+.pin {
+  position: fixed; z-index: 60; display: flex; flex-direction: column; overflow: visible; text-align: left;
+  &__scroll { overflow-y: auto; overscroll-behavior: contain; border-radius: inherit; }
+  &::after { // pointer touching the clicked point
+    content: ''; position: absolute; top: -6px; left: var(--arrow-x); width: 12px; height: 12px; margin-left: -6px;
+    transform: rotate(45deg); background: color("panel-bg-solid"); border: 1px solid color("line"); border-right: 0; border-bottom: 0;
+  }
+  &__close {
+    position: absolute; top: 6px; right: 6px; z-index: 1; width: 28px; height: 28px; display: grid; place-items: center;
+    border: 0; border-radius: radius("pill"); background: transparent; color: color("text-dim"); cursor: pointer;
+    &:hover { background: color("btn-hover"); color: color("text-bright"); }
+  }
+  &__more {
+    display: block; margin: 0 12px 10px; padding: 0 12px; height: 32px; border-radius: radius("pill"); border: 1px solid color("line");
+    background: color("btn-bg"); color: color("text-bright"); font: inherit; font-size: font-size("xs"); font-weight: font-weight("semibold"); cursor: pointer;
+  }
+  &__detail { display: block; padding: 0 12px; }
+  ::ng-deep .map-tip__head { padding-right: 36px; }
+}
