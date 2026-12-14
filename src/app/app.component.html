@@ -22,6 +22,15 @@
           (btnClick)="openSettings()">
           <lucide-icon [img]="settingsIcon" [size]="16" aria-hidden="true"></lucide-icon>
         </app-button>
+        <app-button
+          variant="ghost"
+          [size]="bp.mobileLandscape() ? 'sm' : 'md'"
+          [iconOnly]="true"
+          [ariaLabel]="t.restart"
+          [appTooltip]="t.restart"
+          (btnClick)="st.restartIntro()">
+          <lucide-icon [img]="restartIcon" [size]="16" aria-hidden="true"></lucide-icon>
+        </app-button>
       </div>
     </div>
 

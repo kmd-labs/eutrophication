@@ -1,6 +1,6 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Settings, BookMarked, Activity, Layers, Gauge } from 'lucide-angular';
+import { LucideAngularModule, Settings, BookMarked, Activity, Layers, Gauge, RotateCcw } from 'lucide-angular';
 import {
   BrandComponent,
   ButtonComponent,
@@ -61,6 +61,7 @@ export class AppComponent {
   readonly st = inject(BalticStateService);
 
   readonly settingsIcon = Settings;
+  readonly restartIcon = RotateCcw;
   readonly sourcesIcon = BookMarked;
   private readonly viewIcons = { inputs: Activity, eqrs: Layers, er: Gauge };
 
