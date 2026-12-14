@@ -85,8 +85,10 @@ export class SeriesChartComponent implements OnDestroy {
       const on = l.k === nut, color = !cmp ? 'var(--color-text-desc)' : on ? 'var(--color-accent)' : 'var(--color-text-dim)';
       s.append('path').attr('d', d3.line<number>().x((_, i) => x(YEARS[i])).y(d => y(d))(l.v)!).attr('fill', 'none').attr('stroke', color)
         .attr('stroke-width', on ? 2 : 1.5).attr('opacity', on ? 1 : 0.45).attr('stroke-linejoin', 'round');
-      if (cmp) s.append('text').attr('class', 'reflbl').attr('x', x(YEARS[last]) - 2).attr('y', y(l.v[last]) - 5)
-        .attr('text-anchor', 'end').style('fill', color).attr('opacity', on ? 1 : 0.7).text(T.ind[l.k as keyof typeof T.ind]);
+      if (cmp) s.append('text').attr('class', 'reflbl').attr('x', x(YEARS[last]) - 2).attr('y', y(l.v[last]) - 9)
+        .attr('text-anchor', 'end').style('fill', color)
+        .style('paint-order', 'stroke').style('stroke', 'var(--color-panel-bg-solid)').style('stroke-width', '3px').style('stroke-linejoin', 'round') // halo keeps the label readable over the lines
+        .attr('opacity', on ? 1 : 0.7).text(T.ind[l.k as keyof typeof T.ind]);
     }
     const cur = s.append('g');
     cur.append('line').attr('x1', x(YEARS[yi])).attr('x2', x(YEARS[yi])).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--color-accent)').attr('opacity', 0.6);
