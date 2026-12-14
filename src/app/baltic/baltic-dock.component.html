@@ -7,9 +7,14 @@
   </div>
 
   @if (st.isInputs()) {
-    <app-timeline-slider [min]="0" [max]="data.NY - 1" [step]="1" [value]="st.yi()" [markers]="markers()"
-      [trackGradient]="trackGradient()" [ariaLabel]="T.slider" (valueChange)="onSlide($event)" (markerClick)="onMarker($event)">
-    </app-timeline-slider>
+    @let k = kpi();
+    <div class="dock__chart">
+      <div class="dock__chart-head">
+        <span class="dock__chart-title">{{ T.distInputs }} · {{ T.ind[st.ind()] }} · {{ T.comp[st.comp()].toLowerCase() }}</span>
+        <span><span class="dock__kpi">{{ k.value }}</span> <span class="dock__kpi-label">{{ k.label }}</span></span>
+      </div>
+      <app-series-chart [nut]="st.ind()" [comp]="st.comp()" basin="BAS" [height]="104"></app-series-chart>
+    </div>
   } @else {
     <div class="dock__note">{{ T.holasNote }}</div>
   }
