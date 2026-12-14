@@ -9,10 +9,13 @@ import { BalticStateService } from './baltic-state.service';
 @Component({
   selector: 'app-series-chart',
   standalone: true,
-  template: `<svg #svg></svg>`,
+  // also the year picker: focusable slider, arrows/Home/End move the year (replaces the timeline slider's keyboard access)
+  template: `<svg #svg tabindex="0" role="slider" [attr.aria-label]="i18n.t().slider" [attr.aria-valuemin]="data.YEARS[0]"
+    [attr.aria-valuemax]="data.YEARS[data.NY - 1]" [attr.aria-valuenow]="data.YEARS[st.yi()]" (keydown)="onKey($event)"></svg>`,
   styles: `
     :host { display: block; width: 100%; }
-    svg { display: block; width: 100%; }
+    svg { display: block; width: 100%; border-radius: 4px; touch-action: pan-y; } // horizontal drags scrub, vertical still scrolls
+    svg:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
     :host ::ng-deep .ax text, :host ::ng-deep .reflbl { font-family: var(--font-family-mono); font-size: 10px; fill: var(--color-text-dim); }
   `
 })
@@ -24,12 +27,13 @@ export class SeriesChartComponent implements OnDestroy {
 
   private readonly svgRef = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly i18n = inject(I18nService);
-  private readonly data = inject(BalticDataService);
-  private readonly st = inject(BalticStateService);
+  readonly i18n = inject(I18nService);
+  readonly data = inject(BalticDataService);
+  readonly st = inject(BalticStateService);
   private readonly tip = inject(TooltipService);
   private ro?: ResizeObserver;
   private width = 0;
+  private scrubbing = false;
 
   constructor() {
     effect(() => {
@@ -43,6 +47,10 @@ export class SeriesChartComponent implements OnDestroy {
       });
       this.ro.observe(this.host.nativeElement);
     });
+  }
+  onKey(e: KeyboardEvent) {
+    const yi = this.st.yi(), to = ({ ArrowLeft: yi - 1, ArrowDown: yi - 1, ArrowRight: yi + 1, ArrowUp: yi + 1, Home: 0, End: this.data.NY - 1 } as Record<string, number>)[e.key];
+    if (to !== undefined) { e.preventDefault(); this.st.setYear(to); }
   }
   ngOnDestroy() { this.ro?.disconnect(); this.tip.hide(); }
 
@@ -82,7 +90,14 @@ export class SeriesChartComponent implements OnDestroy {
         this.tip.show('', ev.clientX, ev.clientY + 16, 'bottom', 0, { html:
           `<b>${YEARS[i]} · ${T.basins[b]}</b><div>${(T.comp as any)[comp]}: <b>${st.fmtT(data[i])} ${T.tpy}</b></div><div>${T.vsRef}: <b>${st.fmtP((data[i] / ref - 1) * 100)}</b></div>` });
       })
-      .on('mouseleave', () => { hov.style('display', 'none'); this.tip.hide(); })
-      .on('click', (ev: MouseEvent) => st.setYear(idx(ev)));
+      .on('mouseleave', () => { hov.style('display', 'none'); this.tip.hide(); });
+    // scrub: handlers sit on the <svg>, which survives the redraw each year change, so pointer capture holds through the drag
+    s.on('pointerdown', (ev: PointerEvent) => {
+      if (ev.button !== 0) return;
+      (ev.currentTarget as SVGSVGElement).setPointerCapture(ev.pointerId);
+      this.scrubbing = true; this.tip.hide(); st.setYear(idx(ev));
+    })
+      .on('pointermove', (ev: PointerEvent) => { if (this.scrubbing) st.setYear(idx(ev)); })
+      .on('pointerup pointercancel', () => { this.scrubbing = false; });
   }
 }

@@ -46,6 +46,11 @@
   &__comp-name { font-size: font-size("sm"); font-weight: 600; }
   &__comp-desc { font-size: font-size("xxs"); color: color("text-dim"); line-height: 1.35; }
   &__spacer { flex: 1; }
+  &__chart { display: flex; flex-direction: column; gap: 6px; }
+  &__chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
+  &__chart-title { font-size: font-size("xs"); font-weight: 600; color: color("text-bright"); }
+  &__kpi { font-family: var(--font-family-mono); font-size: font-size("lg"); color: color("text-bright"); line-height: 1; }
+  &__kpi-label { margin-left: 4px; font-size: font-size("xxs"); color: color("text-dim"); }
   &__note { font-size: font-size("xs"); color: color("text-note"); line-height: 1.5; max-width: 760px; }
 }
 
