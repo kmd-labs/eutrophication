@@ -14,7 +14,7 @@ import { BalticStateService } from './baltic-state.service';
     [attr.aria-valuemax]="data.YEARS[data.NY - 1]" [attr.aria-valuenow]="data.YEARS[st.yi()]" (keydown)="onKey($event)"></svg>`,
   styles: `
     :host { display: block; width: 100%; }
-    svg { display: block; width: 100%; border-radius: 4px; }
+    svg { display: block; width: 100%; border-radius: 4px; touch-action: pan-y; } // horizontal drags scrub, vertical still scrolls
     svg:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
     :host ::ng-deep .ax text, :host ::ng-deep .reflbl { font-family: var(--font-family-mono); font-size: 10px; fill: var(--color-text-dim); }
   `
@@ -33,6 +33,7 @@ export class SeriesChartComponent implements OnDestroy {
   private readonly tip = inject(TooltipService);
   private ro?: ResizeObserver;
   private width = 0;
+  private scrubbing = false;
 
   constructor() {
     effect(() => {
@@ -89,7 +90,14 @@ export class SeriesChartComponent implements OnDestroy {
         this.tip.show('', ev.clientX, ev.clientY + 16, 'bottom', 0, { html:
           `<b>${YEARS[i]} · ${T.basins[b]}</b><div>${(T.comp as any)[comp]}: <b>${st.fmtT(data[i])} ${T.tpy}</b></div><div>${T.vsRef}: <b>${st.fmtP((data[i] / ref - 1) * 100)}</b></div>` });
       })
-      .on('mouseleave', () => { hov.style('display', 'none'); this.tip.hide(); })
-      .on('click', (ev: MouseEvent) => st.setYear(idx(ev)));
+      .on('mouseleave', () => { hov.style('display', 'none'); this.tip.hide(); });
+    // scrub: handlers sit on the <svg>, which survives the redraw each year change, so pointer capture holds through the drag
+    s.on('pointerdown', (ev: PointerEvent) => {
+      if (ev.button !== 0) return;
+      (ev.currentTarget as SVGSVGElement).setPointerCapture(ev.pointerId);
+      this.scrubbing = true; this.tip.hide(); st.setYear(idx(ev));
+    })
+      .on('pointermove', (ev: PointerEvent) => { if (this.scrubbing) st.setYear(idx(ev)); })
+      .on('pointerup pointercancel', () => { this.scrubbing = false; });
   }
 }
