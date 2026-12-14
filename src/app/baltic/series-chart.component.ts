@@ -2,7 +2,7 @@ import { Component, ElementRef, OnDestroy, afterNextRender, effect, inject, inpu
 import * as d3 from 'd3';
 import { TooltipService } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
-import { BalticDataService, REF } from './baltic-data.service';
+import { BalticDataService, INDS, REF } from './baltic-data.service';
 import { BalticStateService } from './baltic-state.service';
 
 /** Baltic series line chart with reference band, current-year marker and hover crosshair. */
@@ -24,6 +24,8 @@ export class SeriesChartComponent implements OnDestroy {
   readonly comp = input.required<string>();
   readonly basin = input.required<string>();
   readonly height = input(140);
+  /** Plot N and P together as % vs the reference period: the selected one orange, the other grey. */
+  readonly compare = input(false);
 
   private readonly svgRef = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -37,7 +39,7 @@ export class SeriesChartComponent implements OnDestroy {
 
   constructor() {
     effect(() => {
-      this.nut(); this.comp(); this.basin(); this.height(); this.st.yi(); this.i18n.lang(); this.st.scales();
+      this.nut(); this.comp(); this.basin(); this.height(); this.compare(); this.st.yi(); this.i18n.lang(); this.st.scales();
       untracked(() => this.draw());
     });
     afterNextRender(() => {
@@ -60,12 +62,17 @@ export class SeriesChartComponent implements OnDestroy {
     const W = this.host.nativeElement.clientWidth || 300, m = { l: 44, r: 10, t: 10, b: 20 };
     const s = d3.select(this.svgRef().nativeElement).attr('width', W).attr('height', H);
     s.selectAll('*').remove();
-    const data: number[] = INPUTS[nut][comp][b], ref = this.data.refMean(nut, comp, b), yi = st.yi();
+    const cmp = this.compare(), yi = st.yi(), tons = (k: string): number[] => INPUTS[k][comp][b];
+    const pcts = (k: string) => { const r = this.data.refMean(k, comp, b); return tons(k).map(v => (v / r - 1) * 100); };
+    // compare: N and P differ ~40× in tonnes, so both are drawn as % vs the reference period (0 = reference)
+    const series = cmp ? INDS.map(k => ({ k, v: pcts(k) })).sort(a => (a.k === nut ? 1 : -1)) : [{ k: nut, v: tons(nut) }];
+    const data = series[series.length - 1].v, ref = cmp ? 0 : this.data.refMean(nut, comp, b);
+    const all = series.flatMap(l => l.v);
     const x = d3.scaleLinear().domain([YEARS[0], YEARS[NY - 1]]).range([m.l, W - m.r]);
-    const y = d3.scaleLinear().domain([0, d3.max(data)! * 1.08]).nice(4).range([H - m.b, m.t]);
+    const y = d3.scaleLinear().domain(cmp ? [Math.min(0, d3.min(all)!), Math.max(0, d3.max(all)!)] : [0, d3.max(data)! * 1.08]).nice(4).range([H - m.b, m.t]);
     s.append('rect').attr('x', x(REF[0])).attr('width', x(REF[1]) - x(REF[0])).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'var(--color-surface-muted)').attr('opacity', 0.8);
     s.append('g').attr('class', 'ax').attr('transform', `translate(${m.l - 6},0)`)
-      .call(d3.axisLeft(y).ticks(4).tickSize(0).tickFormat(v => (+v >= 1000 ? st.localeNum(+v / 1000) + 'k' : st.localeNum(+v))))
+      .call(d3.axisLeft(y).ticks(4).tickSize(0).tickFormat(v => cmp ? st.fmtP(+v) : (+v >= 1000 ? st.localeNum(+v / 1000) + 'k' : st.localeNum(+v))))
       .call(g => g.select('.domain').remove());
     s.append('g').selectAll('line').data(y.ticks(4)).join('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', d => y(d)).attr('y2', d => y(d)).attr('stroke', 'var(--color-line)');
     s.append('g').attr('class', 'ax').attr('transform', `translate(0,${H - m.b + 4})`)
@@ -73,10 +80,17 @@ export class SeriesChartComponent implements OnDestroy {
       .call(g => g.select('.domain').remove());
     s.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(ref)).attr('y2', y(ref)).attr('stroke', 'var(--color-text-dim)').attr('stroke-dasharray', '3 3');
     s.append('text').attr('class', 'reflbl').attr('x', x(REF[0]) + 3).attr('y', m.t + 9).text(W < 260 ? '' : T.refPeriod);
-    s.append('path').attr('d', d3.line<number>().x((_, i) => x(YEARS[i])).y(d => y(d))(data)!).attr('fill', 'none').attr('stroke', 'var(--color-text-desc)').attr('stroke-width', 2).attr('stroke-linejoin', 'round');
+    const last = NY - 1;
+    for (const l of series) {
+      const on = l.k === nut, color = !cmp ? 'var(--color-text-desc)' : on ? 'var(--color-accent)' : 'var(--color-text-dim)';
+      s.append('path').attr('d', d3.line<number>().x((_, i) => x(YEARS[i])).y(d => y(d))(l.v)!).attr('fill', 'none').attr('stroke', color)
+        .attr('stroke-width', on ? 2 : 1.5).attr('opacity', on ? 1 : 0.45).attr('stroke-linejoin', 'round');
+      if (cmp) s.append('text').attr('class', 'reflbl').attr('x', x(YEARS[last]) - 2).attr('y', y(l.v[last]) - 5)
+        .attr('text-anchor', 'end').style('fill', color).attr('opacity', on ? 1 : 0.7).text(T.ind[l.k as keyof typeof T.ind]);
+    }
     const cur = s.append('g');
     cur.append('line').attr('x1', x(YEARS[yi])).attr('x2', x(YEARS[yi])).attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--color-accent)').attr('opacity', 0.6);
-    cur.append('circle').attr('cx', x(YEARS[yi])).attr('cy', y(data[yi])).attr('r', 5).attr('fill', st.scales().pScale((data[yi] / ref - 1) * 100)).attr('stroke', 'var(--color-panel-bg-solid)').attr('stroke-width', 2);
+    cur.append('circle').attr('cx', x(YEARS[yi])).attr('cy', y(data[yi])).attr('r', 5).attr('fill', st.scales().pScale(this.data.pct(nut, comp, b, yi))).attr('stroke', 'var(--color-panel-bg-solid)').attr('stroke-width', 2);
     const hov = s.append('g').style('display', 'none');
     hov.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--color-line-strong)');
     hov.append('circle').attr('r', 4).attr('fill', 'var(--color-text-desc)').attr('stroke', 'var(--color-panel-bg-solid)').attr('stroke-width', 2);
@@ -88,7 +102,9 @@ export class SeriesChartComponent implements OnDestroy {
         hov.select('line').attr('x1', x(YEARS[i])).attr('x2', x(YEARS[i]));
         hov.select('circle').attr('cx', x(YEARS[i])).attr('cy', y(data[i]));
         this.tip.show('', ev.clientX, ev.clientY + 16, 'bottom', 0, { html:
-          `<b>${YEARS[i]} · ${T.basins[b]}</b><div>${(T.comp as any)[comp]}: <b>${st.fmtT(data[i])} ${T.tpy}</b></div><div>${T.vsRef}: <b>${st.fmtP((data[i] / ref - 1) * 100)}</b></div>` });
+          `<b>${YEARS[i]} · ${T.basins[b]}</b>` + (cmp
+            ? INDS.map(k => `<div>${T.ind[k as keyof typeof T.ind]}: <b>${st.fmtT(tons(k)[i])} ${T.tpy}</b> · <b>${st.fmtP(this.data.pct(k, comp, b, i))}</b></div>`).join('') + `<div>% ${T.vsRef}</div>`
+            : `<div>${(T.comp as any)[comp]}: <b>${st.fmtT(data[i])} ${T.tpy}</b></div><div>${T.vsRef}: <b>${st.fmtP(this.data.pct(nut, comp, b, i))}</b></div>`) });
       })
       .on('mouseleave', () => { hov.style('display', 'none'); this.tip.hide(); });
     // scrub: handlers sit on the <svg>, which survives the redraw each year change, so pointer capture holds through the drag
