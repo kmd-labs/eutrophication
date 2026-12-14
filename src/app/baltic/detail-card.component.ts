@@ -1,5 +1,5 @@
-import { Component, computed, effect, inject, untracked } from '@angular/core';
-import { BadgeComponent, CardComponent, PopupService } from '@kmd/design-system';
+import { Component, computed, inject } from '@angular/core';
+import { BadgeComponent, CardComponent } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
 import { BalticDataService, INDS } from './baltic-data.service';
 import { BalticStateService } from './baltic-state.service';
@@ -7,7 +7,7 @@ import { SeriesChartComponent } from './series-chart.component';
 
 const OK = 'var(--color-success-700)', BAD = 'var(--color-danger-600)', NEUTRAL = 'var(--color-neutral-500)';
 
-/** Popup body for the selected basin (inputs view) or assessment unit (status views). */
+/** Detail body for the selected basin (inputs view) or assessment unit (status views). */
 @Component({
   selector: 'app-detail-card',
   standalone: true,
@@ -64,32 +64,5 @@ export class DetailCardComponent {
     return { u, rows, cmp,
       status: u.a ? (u.st === 'Achieve' ? { t: T.achieve, c: OK } : { t: T.fail, c: BAD }) : { t: T.notAssessed, c: NEUTRAL },
       country: (T.countries as any)[u.c] || u.c };
-  });
-}
-
-/** Opens the design-system popup while a basin/unit is selected; call once from an injection context. */
-export function bindDetailPopup() {
-  const popup = inject(PopupService), st = inject(BalticStateService), i18n = inject(I18nService), data = inject(BalticDataService);
-  const title = computed(() => {
-    const T = i18n.t(), b = st.basin(), u = st.unit();
-    return b ? T.basins[b] : u ? data.BYID[st.ind()].get(u)?.n ?? '' : '';
-  });
-  const subtitle = computed(() => {
-    const T = i18n.t(), b = st.basin(), u = st.unit();
-    if (b) return `${b} · ${T.compLong[st.comp()]}`;
-    const v = u && data.BYID[st.ind()].get(u);
-    return v ? `${v.id} · ${(T.countries as any)[v.c] || v.c} · ${v.b}` : '';
-  });
-  effect(() => {
-    const sel = st.basin() ?? st.unit();
-    untracked(() => {
-      if (!sel) { if (popup.config()?.id === 'detail') popup.close(); return; }
-      if (popup.config()?.id === 'detail') return;
-      popup.open({
-        id: 'detail', title, subtitle, component: DetailCardComponent, size: 'md',
-        actions: [{ label: computed(() => i18n.t().close), variant: 'default' }],
-        onClose: () => st.clearSelection()
-      });
-    });
   });
 }

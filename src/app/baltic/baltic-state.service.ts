@@ -47,6 +47,8 @@ export class BalticStateService {
   readonly yi = signal(0); // set to the latest year once the data is loaded
   readonly basin = signal<string | null>(null);
   readonly unit = signal<string | null>(null);
+  /** Screen position of the clicked map point the pin card hangs from (kept current by the map's zoom handler). */
+  readonly pin = signal<{ x: number; y: number } | null>(null);
   readonly layers = signal({ catch: false, rivers: false });
   /** Catchment/river data status, owned by the map component. */
   readonly catchStatus = signal<'loading' | 'ready' | 'error'>('loading');
@@ -125,7 +127,7 @@ export class BalticStateService {
     this.introLean.set(k);
     this.split.set(k === 'N' ? 58 : k === 'P' ? 42 : 50);
   }
-  clearSelection() { this.unit.set(null); this.basin.set(null); }
+  clearSelection() { this.unit.set(null); this.basin.set(null); this.pin.set(null); }
   toggleLayer(k: 'catch' | 'rivers') { this.layers.update(l => ({ ...l, [k]: !l[k] })); }
 
 

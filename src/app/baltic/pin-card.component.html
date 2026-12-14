@@ -1,0 +1,17 @@
+@let t = i18n.t();
+@if (shown()) {
+  @let p = pos();
+  <section class="pin glass-panel" role="dialog" [attr.aria-label]="title()"
+    [style.left.px]="p.left" [style.top.px]="p.top" [style.width.px]="p.width" [style.max-height.px]="p.maxH" [style.--arrow-x.px]="p.arrowX">
+    <button type="button" class="pin__close" [attr.aria-label]="t.close" (click)="st.clearSelection()">
+      <lucide-icon [img]="closeIcon" [size]="14" aria-hidden="true"></lucide-icon>
+    </button>
+    <div class="pin__scroll">
+      <div [innerHTML]="html()"></div>
+      @if (expanded()) { <app-detail-card class="pin__detail"></app-detail-card> }
+      <button type="button" class="pin__more" [attr.aria-expanded]="expanded()" (click)="expanded.set(!expanded())">
+        {{ expanded() ? t.showLess : t.showMore }}
+      </button>
+    </div>
+  </section>
+}

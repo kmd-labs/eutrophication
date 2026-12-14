@@ -177,7 +177,8 @@ export const PL: Dict = {
   entrySub: 'Dopływ azotu i fosforu, dane do {y} r., w porównaniu z okresem referencyjnym <span class="nw">1997–2003</span><br>Interaktywna geowizualizacja na podstawie danych HELCOM',
   entryCta: 'Zobacz zmiany',
   skip: 'Pomiń',
-  showDetails: 'Pokaż szczegóły',
+  showMore: 'Pokaż więcej',
+  showLess: 'Pokaż mniej',
   introCap: {
     N: 'Dopływ azotu · znormalizowany',
     P: 'Dopływ fosforu · znormalizowany'

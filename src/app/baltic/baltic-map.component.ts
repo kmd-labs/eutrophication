@@ -8,6 +8,7 @@ import { SplashService, TooltipService } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
 import { BalticDataService, INDS } from './baltic-data.service';
 import { BalticStateService } from './baltic-state.service';
+import { basinTip, tipHtml, unitTip } from './baltic-tips';
 import { b64bytes, u16, undelta, unpack } from './unpack';
 
 const LOD_K = 3.5;
@@ -30,7 +31,7 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export class BalticMapComponent implements AfterViewInit, OnDestroy {
   readonly i18n = inject(I18nService);
   readonly st = inject(BalticStateService);
-  private readonly data = inject(BalticDataService);
+  readonly data = inject(BalticDataService);
   private readonly tip = inject(TooltipService);
   private readonly splash = inject(SplashService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
@@ -161,6 +162,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
       d3.select('#hatch').attr('patternTransform', `rotate(135) scale(${1 / e.transform.k})`);
       d3.select('#hatch-light').attr('patternTransform', `rotate(45) scale(${1 / e.transform.k})`);
       this.zoomLayer.attr('transform', e.transform);
+      if (this.pinPt && this.st.pin()) { const [x, y] = e.transform.apply(this.pinPt); this.st.pin.set({ x, y }); }
       host.selectAll('.ovz').attr('transform', e.transform);
       this.labelSel.style('font-size', 12 / e.transform.k + 'px');
       this.scheduleDraw();
@@ -187,10 +189,6 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     clearTimeout(this.zoomT);
   }
 
-  @HostListener('document:click', ['$event']) onTipAct(e: MouseEvent) {
-    if (!(e.target as HTMLElement).closest?.('[data-map-act]')) return;
-    const a = this.actPending; this.tip.close(); a?.();
-  }
   @HostListener('window:keydown.escape')
   onEscape() {
     if (this.st.phase() === 'reveal' || this.st.phase() === 'years') this.st.skipIntro.update(n => n + 1);
@@ -206,16 +204,12 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   // ── events ──
   private san = inject(DomSanitizer);
   // the DS tooltip keeps itself on screen; only flip above the cursor near the bottom edge
-  // touch fires mouseleave when the finger moves to the tooltip button: only the sticky tap tooltip lives there, so don't hide it
   private hoverEnd() { if (!isAtMost('mobile')) this.tip.hide(); }
-  private actPending: (() => void) | null = null;
-  private showTip(html: string, ev: MouseEvent, act?: () => void) {
-    this.actPending = act ?? null;
-    if (act) html = html.replace(/<\/div>$/, `<button type="button" class="map-tip__act" data-map-act>${BalticMapComponent.esc(this.i18n.t().showDetails)}</button></div>`);
+  private showTip(html: string, ev: MouseEvent) {
     const el = document.querySelector('.ui-tooltip') as HTMLElement | null;
     const h = el?.offsetHeight || 140;
     const flip = ev.clientY + 16 + h > innerHeight - 12;
-    this.tip.show('', ev.clientX, flip ? ev.clientY - 16 : ev.clientY + 16, flip ? 'top' : 'bottom', 0, { html: this.san.bypassSecurityTrustHtml(html), ...(act ? { interactive: true, closable: true, onClose: () => (this.actPending = null) } : {}) }); // html comes from tipHtml, which escapes all data
+    this.tip.show('', ev.clientX, flip ? ev.clientY - 16 : ev.clientY + 16, flip ? 'top' : 'bottom', 0, { html: this.san.bypassSecurityTrustHtml(html) }); // html comes from tipHtml, which escapes all data
   }
   private bindEvents() {
     const st = this.st;
@@ -226,16 +220,16 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
       if (isAtMost('mobile')) return;
       if (i >= 0) this.showTip(this.catchTip(this.CATCH.groups[i]), ev); else this.tip.hide();
     }).on('mouseleave.catch', () => { this.setHover(-1); this.hoverEnd(); });
-    this.basinSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); if (!isAtMost('mobile')) this.showTip(this.basinTip(d.id), ev); })
+    this.basinSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); if (!isAtMost('mobile')) this.showTip(basinTip(this, d.id), ev); })
       .on('mouseleave', () => this.hoverEnd())
-      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); if (isAtMost('mobile')) this.showTip(this.basinTip(d.id), ev, () => this.selectBasin(d.id)); else this.selectBasin(d.id); });
-    this.unitSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); if (!isAtMost('mobile')) this.showTip(this.unitTip(this.U(d)), ev); })
+      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); this.selectBasin(d.id, ev); });
+    this.unitSel.on('mousemove', (ev: MouseEvent, d: any) => { this.setHover(-1); if (!isAtMost('mobile')) this.showTip(unitTip(this, this.U(d)), ev); })
       .on('mouseleave', () => this.hoverEnd())
-      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); const u = this.U(d); if (isAtMost('mobile')) this.showTip(this.unitTip(u), ev, u.gap ? undefined : () => this.selectUnit(d.id)); else if (!u.gap) this.selectUnit(d.id); });
+      .on('click', (ev: MouseEvent, d: any) => { ev.stopPropagation(); const u = this.U(d); if (!u.gap) this.selectUnit(d.id, ev); else if (isAtMost('mobile')) this.showTip(unitTip(this, u), ev); });
     this.svg.on('click', (ev: MouseEvent) => {
       if (ev.target === this.svg.node() && this.isInputs) {
         const i = this.catchAt(ev);
-        if (i >= 0) { this.selectBasin(this.CATCH.groups[i].code); return; }
+        if (i >= 0) { this.selectBasin(this.CATCH.groups[i].code, ev); return; }
       }
       this.tip.hide();
       if (st.unit() || st.basin()) st.clearSelection();
@@ -244,46 +238,6 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   private U(d: any) { return this.data.BYID[this.st.ind()].get(d.id); }
 
   // ── tooltips ──
-  // lucide icon nodes (inline, as el-nino does)
-  private static readonly ICON: Record<string, string> = {
-    value: '<path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/>',
-    ref: '<path d="M18 7V5a1 1 0 0 0-1-1H6.5a.5.5 0 0 0-.4.8l4.5 6a2 2 0 0 1 0 2.4l-4.5 6a.5.5 0 0 0 .4.8H17a1 1 0 0 0 1-1v-2"/>',
-    chg: '<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>',
-    eqrs: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
-    er: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-    area: '<path d="M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z"/><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"/><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"/>',
-    dis: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>',
-    len: '<circle cx="6" cy="19" r="3"/><path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/><circle cx="18" cy="5" r="3"/>',
-    ctry: '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
-    to: '<path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/>',
-  };
-  private static esc(x: unknown) { return String(x).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]); }
-  // header (title + dim subtitle lines), divider, rows of [icon + label] … value
-  private tipHtml(title: string, sub: string[], rows: { i: string; l: string; v: string; sw?: string }[]) {
-    const e = BalticMapComponent.esc, I = BalticMapComponent.ICON;
-    const row = (r: { i: string; l: string; v: string; sw?: string }) =>
-      `<div class="map-tip__row"><span class="map-tip__label"><svg class="map-tip__icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">${I[r.i]}</svg>${e(r.l)}</span>` +
-      `<span class="map-tip__val">${r.sw ? `<i class="map-tip__sw" style="background:${e(r.sw)}"></i>` : ''}${e(r.v)}</span></div>`;
-    return `<div class="map-tip"><div class="map-tip__head"><b>${e(title)}</b>${sub.map(x => `<span>${e(x)}</span>`).join('')}</div>` +
-      (rows.length ? `<div class="map-tip__divider"></div><div class="map-tip__rows">${rows.map(row).join('')}</div>` : '') + `</div>`;
-  }
-  private basinTip(b: string) {
-    const T = this.i18n.t(), s = this.st, d = this.data, i = s.yi(), n = s.ind(), c = s.comp();
-    return this.tipHtml(T.basins[b], [`${T.indLong[n]} · ${T.comp[c].toLowerCase()} · ${d.YEARS[i]}`], [
-      { i: 'value', l: T.bfields.value, v: `${s.fmtT(d.val(n, c, b, i))} ${T.tpy}` },
-      { i: 'ref', l: T.bfields.ref, v: `${s.fmtT(d.refMean(n, c, b))} ${T.tpy}` },
-      { i: 'chg', l: T.bfields.chg, v: s.fmtP(d.pct(n, c, b, i)) },
-    ]);
-  }
-  private unitTip(u: any) {
-    const T = this.i18n.t(), s = this.st;
-    if (u.gap) return this.tipHtml(T.gapTitle, [T.gapNote], []);
-    const sub = [`${u.id} · ${(T.countries as any)[u.c] || u.c} · ${u.b}`, `${T.indLong[s.ind()]} · ${T.assess}`];
-    return this.tipHtml(u.n, u.a ? sub : [...sub, T.notAssessed], !u.a ? [] : [
-      { i: 'eqrs', l: 'EQRS', v: `${s.fmt(u.eqrs)} · ${(T.classes as any)[u.k]}`, sw: s.scales().cls[u.k] },
-      { i: 'er', l: 'ER', v: s.fmt(u.er) },
-    ]);
-  }
   private catchTip(g: any) {
     const T = this.i18n.t(), s = this.st, pl = this.i18n.lang() === 'pl', cn = (n: string) => (pl ? n : T.ctryName[n] || n);
     const name = g.name || (g.kind === 'coast' ? T.coastStrip : T.catchUnnamed);
@@ -292,17 +246,24 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     if (g.dis) rows.push({ i: 'dis', l: T.cDis, v: `${s.fmt(g.dis, g.dis < 10 ? 1 : 0)} m³/s` });
     if (g.len) rows.push({ i: 'len', l: T.cLen, v: `${s.fmtT(g.len)} km` });
     if (g.ctry && g.ctry.length) rows.push({ i: 'ctry', l: T.cCtry, v: g.ctry.slice(0, 4).map((c: any) => `${cn(c[0])} ${c[1] < 1 ? '<1' : Math.round(c[1])}%`).join(', ') });
-    return this.tipHtml(name, [], rows);
+    return tipHtml(name, [], rows);
   }
 
   // ── selection ──
-  private selectBasin(b: string) {
-    const s = this.st;
-    s.basin.set(s.basin() === b ? null : b); s.unit.set(null);
+  private pinPt: [number, number] | null = null;
+  /** Select and glide the map so the clicked point sits in the free area above the dock, where the pin card hangs. */
+  private pinAt(ev: MouseEvent) {
+    this.pinPt = this.zt.invert(d3.pointer(ev, this.svg.node()));
+    const top = 74, dock = document.querySelector('.dock-wrap')?.getBoundingClientRect().top ?? innerHeight;
+    const to: [number, number] = [innerWidth / 2, top + 0.35 * (dock - top)];
+    this.st.pin.set({ x: ev.clientX, y: ev.clientY });
+    this.svg.transition().duration(this.reduce ? 0 : 600).call(this.zoom.translateTo as any, this.pinPt[0], this.pinPt[1], to);
   }
-  private selectUnit(id: string) {
-    const s = this.st;
-    s.unit.set(s.unit() === id ? null : id); s.basin.set(null);
+  private selectBasin(b: string, ev: MouseEvent) {
+    this.st.basin.set(b); this.st.unit.set(null); this.pinAt(ev);
+  }
+  private selectUnit(id: string, ev: MouseEvent) {
+    this.st.unit.set(id); this.st.basin.set(null); this.pinAt(ev);
   }
   // ── layout ──
   private layout() {
