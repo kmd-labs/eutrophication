@@ -4,7 +4,6 @@
     <app-switcher size="md" [ariaLabel]="T.indLabel" [options]="indOptions()" [value]="st.ind()" (valueChange)="st.setInd($any($event))"></app-switcher>
     <app-dropdown class="dock__view" variant="default" size="md" direction="up" [fullWidth]="true" [options]="viewOptions()" [value]="st.view()"
       [icon]="viewIcons[st.view()]" [ariaLabel]="T.chooseView" (valueChange)="st.setView($any($event))"></app-dropdown>
-    <span class="dock__spacer"></span>
     @if (!st.isInputs()) { <ng-container [ngTemplateOutlet]="tools"></ng-container> }
   </div>
 

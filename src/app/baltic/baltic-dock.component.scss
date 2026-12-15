@@ -46,8 +46,7 @@
   }
   &__comp-name { font-size: font-size("sm"); font-weight: 600; }
   &__comp-desc { font-size: font-size("xxs"); color: color("text-dim"); line-height: 1.35; }
-  &__spacer { flex: 1; }
-  &__view { flex: 0 1 260px; min-width: 0; } // shrinks (label ellipsis) before the row overflows on phones
+  &__view { flex: 1 1 0; min-width: 0; } // takes the rest of the row; label ellipsis on phones
   // same height as the N/P switcher next to it: control height + 2px padding + 1px border, each side
   &__view ::ng-deep .btn { height: calc(#{$control-height} + 6px); min-height: calc(#{$control-height} + 6px); }
   &__chart { display: flex; flex-direction: column; gap: 6px; }
