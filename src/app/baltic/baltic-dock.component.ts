@@ -27,7 +27,7 @@ export class BalticDockComponent {
   readonly viewOptions = computed<DropdownOption<string>[]>(() =>
     Object.entries(this.i18n.t().views).map(([value, [label, description]]) => ({ value, label, description, icon: this.viewIcons[value as View] })));
 
-  readonly indOptions = computed<SwitcherOption<string>[]>(() => INDS.map(k => ({ value: k, label: this.i18n.t().ind[k] })));
+  readonly indOptions = computed<SwitcherOption<string>[]>(() => INDS.map(k => ({ value: k, label: this.st.indName(k) })));
   readonly compOptions = computed<SwitcherOption<string>[]>(() => COMPS.map(k => ({ value: k, label: this.i18n.t().comp[k], tooltip: this.i18n.t().compLong[k] })));
   readonly scopeOptions = computed<SwitcherOption<string>[]>(() => (['all', 'os', 'coast'] as Scope[]).map(k => ({ value: k, label: this.i18n.t().scope[k] })));
 
