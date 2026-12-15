@@ -76,8 +76,8 @@ $scrim: var(--entry-scrim, 245, 247, 251);
 .entry--lean-N .half--P, .entry--lean-P .half--N { background-color: color-mix(in srgb, #{color("bg-deep")} calc(#{opacity("strong")} * 100%), transparent); }
 .half__body { transition: opacity 0.4s ease; }
 .entry--lean-N .half--P .half__body, .entry--lean-P .half--N .half__body { opacity: opacity("muted"); }
-.half__body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; max-width: min(440px, calc(42vw - 96px)); @include respond-to("mobile") { max-width: calc(50vw - 28px); } } // fixed to the narrow (42%) half minus padding, so leaning never rewraps the text
-.half__name { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; color: color("text-bright"); @include respond-to("mobile") { font-size: clamp(1.25rem, 7vw, 2.25rem); } }
+.half__body { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; max-width: min(440px, calc(42vw - 96px)); @include respond-to("mobile") { max-width: calc(42vw - 32px); } } // fixed to the narrow (42%) half minus padding, so leaning never rewraps the text
+.half__name { font-size: clamp(2.75rem, 6vw, 5rem); line-height: 1; letter-spacing: -0.03em; font-weight: 400; color: color("text-bright"); @include respond-to("mobile") { font-size: clamp(1.25rem, 6vw, 2.25rem); } } // 6vw: "Phosphorus" fits the 42% half
 .half__note { margin-top: 2px; font-size: font-size("md"); line-height: 1.5; color: color("text-note"); @include respond-to("mobile") { display: none; } }
 .half__short { display: none; font-size: font-size("sm"); color: color("text-note"); @include respond-to("mobile") { display: block; } }
 .cta-range { @include respond-to("mobile") { display: none; } }
