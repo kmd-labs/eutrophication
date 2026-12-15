@@ -113,7 +113,6 @@ export class AppComponent {
       },
       size: 'sm',
       actions: [
-        { label: computed(() => this.i18n.t().restart), variant: 'default', onClick: () => this.st.restartIntro() },
         { label: computed(() => this.i18n.t().close), variant: 'default' }
       ]
     });
