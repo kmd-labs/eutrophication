@@ -14,7 +14,7 @@ import { BalticStateService } from './baltic-state.service';
     [attr.aria-valuemax]="data.YEARS[data.NY - 1]" [attr.aria-valuenow]="data.YEARS[st.yi()]" (keydown)="onKey($event)"></svg>`,
   styles: `
     :host { display: block; width: 100%; }
-    svg { display: block; width: 100%; border-radius: 4px; touch-action: pan-y; } // horizontal drags scrub, vertical still scrolls
+    svg { display: block; width: 100%; border-radius: 4px; touch-action: pan-y; } /* horizontal drags scrub, vertical still scrolls */
     svg:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
     :host ::ng-deep .ax text, :host ::ng-deep .reflbl { font-family: var(--font-family-mono); font-size: 10px; fill: var(--color-text-dim); }
   `
