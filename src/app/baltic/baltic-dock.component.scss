@@ -48,6 +48,8 @@
   &__comp-desc { font-size: font-size("xxs"); color: color("text-dim"); line-height: 1.35; }
   &__spacer { flex: 1; }
   &__view { flex: 0 1 260px; min-width: 0; } // shrinks (label ellipsis) before the row overflows on phones
+  // same height as the N/P switcher next to it: control height + 2px padding + 1px border, each side
+  &__view ::ng-deep .btn { height: calc(#{$control-height} + 6px); min-height: calc(#{$control-height} + 6px); }
   &__chart { display: flex; flex-direction: column; gap: 6px; }
   &__chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; }
   &__chart-title { font-size: font-size("xs"); font-weight: 600; color: color("text-bright"); }

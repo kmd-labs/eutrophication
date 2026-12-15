@@ -106,7 +106,8 @@ $scrim: var(--entry-scrim, 245, 247, 251);
 .intro-year__cap { font-size: font-size("xs"); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: color("text-note"); }
 .iy-spark {
   display: block; width: clamp(200px, 22vw, 320px); height: clamp(48px, 6vw, 76px); margin-top: 10px; overflow: visible;
-  --iy-accent: #{color("accent")};
+  --iy-accent: #{color("success")}; // N green, P blue: same as the timeline chart
+  &--P { --iy-accent: #{color("info")}; }
   .ref { stroke: color("text-dim"); stroke-width: 1; stroke-dasharray: 3 4; opacity: 0.8; }
   .ln { fill: none; stroke: var(--iy-accent); stroke-width: 2.25; stroke-linejoin: round; stroke-linecap: round; }
   .hd { fill: var(--iy-accent); stroke: rgb($scrim); stroke-width: 2.5; }

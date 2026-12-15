@@ -39,7 +39,7 @@
   <div class="intro-year" aria-live="off">
     <span class="iy-m"><span class="iy-in">
       <span class="intro-year__cap">{{ T.introCap[st.ind()] }}</span>
-      <svg class="iy-spark" aria-hidden="true" [attr.viewBox]="'0 0 ' + r.SW + ' ' + r.SH">
+      <svg class="iy-spark" [class.iy-spark--P]="st.ind() === 'P'" aria-hidden="true" [attr.viewBox]="'0 0 ' + r.SW + ' ' + r.SH">
         <line class="ref" [attr.x1]="r.pad" [attr.x2]="r.SW - r.pad" [attr.y1]="r.zero" [attr.y2]="r.zero" />
         <path class="ln" [attr.d]="r.path" />
         <circle class="hd" r="4.5" [attr.cx]="r.hx" [attr.cy]="r.hy" />
