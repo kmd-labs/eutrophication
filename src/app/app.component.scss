@@ -24,8 +24,7 @@
     z-index: 120;
 
     .header__settings,
-    .header__sources,
-    .header__view {
+    .header__sources {
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
@@ -42,37 +41,27 @@
   }
 
   &__settings,
-  &__sources,
-  &__view {
+  &__sources {
     @include header-pill;
     transition: opacity transition("fast"), visibility transition("fast");
   }
 
-  &__view {
-    width: 180px;
-  }
 
   @include respond-to("mobile") {
     &:not(.header--popup-open):has(::ng-deep .header__brand--expanded) {
       .header__settings,
-    .header__sources,
-      .header__view {
+    .header__sources {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;
       }
-    }
-
-    &__view {
-      width: 140px;
     }
   }
 
   @include respond-to("mobile-landscape") {
     &:not(.header--popup-open):has(::ng-deep .header__brand--expanded) {
       .header__settings,
-    .header__sources,
-      .header__view {
+    .header__sources {
         opacity: 1;
         visibility: visible;
         pointer-events: auto;

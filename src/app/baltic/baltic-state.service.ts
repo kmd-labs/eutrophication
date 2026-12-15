@@ -111,7 +111,7 @@ export class BalticStateService {
     this.introLean.set(null);
     this.split.set(k === 'N' ? 100 : 0);
   }
-  /** Replays the intro (Settings popup action). */
+  /** Replays the intro (header restart button). */
   restartIntro() {
     if (this.phase() !== 'off') return;
     this.clearSelection();

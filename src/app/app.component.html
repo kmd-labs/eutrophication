@@ -47,19 +47,6 @@
           @if (!bp.mobile()) { <span>{{ t.popTitle }}</span> }
         </app-button>
       </div>
-      <div class="header__view glass-panel">
-        <app-dropdown
-          variant="ghost"
-          [size]="bp.mobileLandscape() ? 'sm' : 'md'"
-          align="right"
-          [fullWidth]="true"
-          [options]="viewOptions()"
-          [value]="st.view()"
-          [icon]="currentViewIcon()"
-          [ariaLabel]="t.chooseView"
-          (valueChange)="st.setView($any($event))">
-        </app-dropdown>
-      </div>
     </div>
   </header>
 

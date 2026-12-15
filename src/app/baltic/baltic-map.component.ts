@@ -76,7 +76,6 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   private lodBasinCache = new Map<string, string>();
 
   // intro
-  private framed = false;
   private raf = 0;
   private savedView = this.st.view();
   private prev: any = {};
@@ -281,7 +280,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     this.lodCache.clear(); this.lodBasinCache.clear();
     this.ovBasins.forEach(o => o.attr('d', path as any));
     this.buildPaths(); this.draw();
-    if (this.st.phase() !== 'off' && this.framed) this.svg.call(this.zoom.transform as any, this.baltTransform());
+    if (this.st.phase() !== 'off') this.svg.call(this.zoom.transform as any, d3.zoomIdentity);
     this.applyLOD();
     this.labelSel.attr('transform', (d: any) => { const c = this.labelPos(d); return `translate(${c[0]},${c[1]})`; });
   }
@@ -517,30 +516,17 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     this.labelSel.select('.blabel__name').text((x: any) => T.basins[x.id]);
     this.labelSel.select('.blabel__val').text((x: any) => s.fmtP(this.pctAt(nut, x.id, f)));
   }
-  /** True when the transform equals a default framing (identity, or the Baltic framing used by the intro). */
+  /** True when the transform equals the default framing. */
   private isDefaultView(t: d3.ZoomTransform): boolean {
-    const near = (d: d3.ZoomTransform) => Math.abs(t.k - d.k) / d.k < 0.01 && Math.abs(t.x - d.x) < 2 && Math.abs(t.y - d.y) < 2;
-    return near(d3.zoomIdentity) || (!!this.path && near(this.baltTransform()));
-  }
-  private baltTransform() {
-    const W = innerWidth, H = innerHeight, [[x0, y0], [x1, y1]] = this.path.bounds(this.data.GEO);
-    const mob = isAtMost('mobile'), top = 70, bot = mob ? 230 : 190, side = mob ? -W * 0.25 : 60;
-    const k = Math.min((W - 2 * side) / (x1 - x0), (H - top - bot) / (y1 - y0));
-    return d3.zoomIdentity.translate(W / 2 - (k * (x0 + x1)) / 2, top + (H - top - bot) / 2 - (k * (y0 + y1)) / 2).scale(k);
+    return Math.abs(t.k - 1) < 0.01 && Math.abs(t.x) < 2 && Math.abs(t.y) < 2;
   }
   private startIntro() {
     const s = this.st, d = this.data;
     cancelAnimationFrame(this.raf); this.svg.interrupt(); this.finishReveal();
     this.savedView = s.view();
     s.view.set('inputs'); s.comp.set('norm'); s.yi.set(d.NY - 1); s.clearSelection(); s.introPick.set(null); s.split.set(50);
-    this.framed = false;
-    this.layout();
+    this.layout(); // landing and intro use the app's own full-map framing (no zoom), so nothing is clipped
     this.paintOV();
-    const T1 = this.baltTransform();
-    if (this.reduce) { this.svg.call(this.zoom.transform as any, T1); this.framed = true; return; }
-    const W = innerWidth, H = innerHeight, k0 = T1.k * 0.42, cx = (W / 2 - T1.x) / T1.k, cy = (H / 2 - T1.y) / T1.k;
-    this.svg.call(this.zoom.transform as any, d3.zoomIdentity.translate(W / 2 - k0 * cx, H / 2 - k0 * cy).scale(k0));
-    this.svg.transition().delay(250).duration(2400).ease(d3.easeCubicInOut).call(this.zoom.transform as any, T1).on('end', () => { this.framed = true; });
   }
   // basin labels rise together from an invisible floor just below each label, then the years start
   private hideLabelsForReveal() {
@@ -590,10 +576,6 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     s.phase.set('off');
     this.svg.interrupt();
     this.layout();
-    this.svg.call(this.zoom.transform as any, this.baltTransform());
-    requestAnimationFrame(() => {
-      this.svg.transition().duration(this.reduce ? 0 : 1400).ease(d3.easeCubicInOut).call(this.zoom.transform as any, d3.zoomIdentity);
-      setTimeout(() => this.relayoutKeepView(), this.reduce ? 0 : 1500);
-    });
+    this.svg.call(this.zoom.transform as any, d3.zoomIdentity);
   }
 }

@@ -1,12 +1,12 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import * as d3 from 'd3';
-import { LocateFixed, LucideAngularModule, Palette } from 'lucide-angular';
+import { Activity, Gauge, Layers, LocateFixed, LucideAngularModule, Palette } from 'lucide-angular';
 import {
-  ButtonComponent, DropdownComponent, SwitcherComponent, SwitcherOption } from '@kmd/design-system';
+  ButtonComponent, DropdownComponent, DropdownOption, SwitcherComponent, SwitcherOption } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
 import { BalticDataService, COMPS, INDS } from './baltic-data.service';
-import { BalticStateService, CLASSES, Scope } from './baltic-state.service';
+import { BalticStateService, CLASSES, Scope, View } from './baltic-state.service';
 import { SeriesChartComponent } from './series-chart.component';
 
 /** Bottom dock: indicator switcher, Baltic-wide chart (also the year picker), legend, and the Layers dropdown (component, map layers, scope). */
@@ -23,6 +23,9 @@ export class BalticDockComponent {
   readonly data = inject(BalticDataService);
 
   readonly icons = { reset: LocateFixed, scale: Palette };
+  readonly viewIcons: Record<View, typeof Activity> = { inputs: Activity, eqrs: Layers, er: Gauge };
+  readonly viewOptions = computed<DropdownOption<string>[]>(() =>
+    Object.entries(this.i18n.t().views).map(([value, [label, description]]) => ({ value, label, description, icon: this.viewIcons[value as View] })));
 
   readonly indOptions = computed<SwitcherOption<string>[]>(() => INDS.map(k => ({ value: k, label: this.i18n.t().ind[k] })));
   readonly compOptions = computed<SwitcherOption<string>[]>(() => COMPS.map(k => ({ value: k, label: this.i18n.t().comp[k], tooltip: this.i18n.t().compLong[k] })));

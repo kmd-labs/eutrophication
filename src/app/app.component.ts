@@ -1,11 +1,9 @@
 import { Component, computed, effect, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { LucideAngularModule, Settings, BookMarked, Activity, Layers, Gauge, RotateCcw } from 'lucide-angular';
+import { LucideAngularModule, Settings, BookMarked, RotateCcw } from 'lucide-angular';
 import {
   BrandComponent,
   ButtonComponent,
-  DropdownComponent,
-  DropdownOption,
   PopupComponent,
   PopupService,
   SettingsPopupComponent,
@@ -21,7 +19,7 @@ import {
 import { I18nService } from './core/i18n/i18n.service';
 import { Lang } from './core/i18n/i18n.types';
 import { BalticDataService } from './baltic/baltic-data.service';
-import { BalticStateService, View } from './baltic/baltic-state.service';
+import { BalticStateService } from './baltic/baltic-state.service';
 import { BalticDockComponent } from './baltic/baltic-dock.component';
 import { BalticMapComponent } from './baltic/baltic-map.component';
 import { PinCardComponent } from './baltic/pin-card.component';
@@ -36,7 +34,6 @@ import { SourcesComponent } from './baltic/sources.component';
     LucideAngularModule,
     BrandComponent,
     ButtonComponent,
-    DropdownComponent,
     PopupComponent,
     SplashComponent,
       TooltipComponent,
@@ -64,7 +61,6 @@ export class AppComponent {
   readonly settingsIcon = Settings;
   readonly restartIcon = RotateCcw;
   readonly sourcesIcon = BookMarked;
-  private readonly viewIcons = { inputs: Activity, eqrs: Layers, er: Gauge };
 
   constructor() {
     effect(() => {
@@ -117,17 +113,11 @@ export class AppComponent {
       },
       size: 'sm',
       actions: [
-        { label: computed(() => this.i18n.t().restart), variant: 'default', onClick: () => this.st.restartIntro() },
         { label: computed(() => this.i18n.t().close), variant: 'default' }
       ]
     });
   }
 
-  readonly viewOptions = computed<DropdownOption<string>[]>(() =>
-    Object.entries(this.i18n.t().views).map(([value, [label, description]]) => ({ value, label, description, icon: this.viewIcons[value as View] }))
-  );
-
-  readonly currentViewIcon = computed(() => this.viewIcons[this.st.view()]);
 
   readonly isPopupOpen = computed(() => this.popup.config() !== null);
 }
