@@ -24,7 +24,7 @@ export class SeriesChartComponent implements OnDestroy {
   readonly comp = input.required<string>();
   readonly basin = input.required<string>();
   readonly height = input(140);
-  /** Plot N and P together as % vs the reference period: the selected one orange, the other grey. */
+  /** Plot N and P together as % vs the reference period: the selected one green (N) or blue (P), the other grey. */
   readonly compare = input(false);
 
   private readonly svgRef = viewChild.required<ElementRef<SVGSVGElement>>('svg');
@@ -82,7 +82,7 @@ export class SeriesChartComponent implements OnDestroy {
     s.append('text').attr('class', 'reflbl').attr('x', x(REF[0]) + 3).attr('y', m.t + 9).text(W < 260 ? '' : T.refPeriod);
     const last = NY - 1;
     for (const l of series) {
-      const on = l.k === nut, color = !cmp ? 'var(--color-text-desc)' : on ? 'var(--color-accent)' : 'var(--color-text-dim)';
+      const on = l.k === nut, color = !cmp ? 'var(--color-text-desc)' : !on ? 'var(--color-text-dim)' : l.k === 'N' ? 'var(--color-success)' : 'var(--color-info)'; // N green, P blue, as on the landing
       s.append('path').attr('d', d3.line<number>().x((_, i) => x(YEARS[i])).y(d => y(d))(l.v)!).attr('fill', 'none').attr('stroke', color)
         .attr('stroke-width', on ? 2 : 1.5).attr('opacity', on ? 1 : 0.45).attr('stroke-linejoin', 'round');
       if (cmp) s.append('text').attr('class', 'reflbl').attr('x', x(YEARS[last]) - 2).attr('y', y(l.v[last]) - 9)
