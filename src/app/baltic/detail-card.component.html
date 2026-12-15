@@ -6,7 +6,7 @@
       <app-badge [text]="'' + b.year" [backgroundColor]="NEUTRAL"></app-badge>
     </div>
     <app-card variant="inset" padding="sm" class="detail__chart">
-      <div class="detail__section">{{ T.indLong[b.nut] }} · {{ T.seriesTitle }}</div>
+      <div class="detail__section">{{ st.indLongName(b.nut) }} · {{ T.seriesTitle }}</div>
       <app-series-chart [nut]="b.nut" [comp]="b.comp" [basin]="b.id" [height]="140"></app-series-chart>
     </app-card>
     <dl class="detail__grid">
@@ -17,7 +17,7 @@
     <div class="cmp">
       @for (c of b.cmp; track c.k) {
         <button type="button" class="cmp__row cmp__row--3" [class.is-active]="c.on" [attr.aria-pressed]="c.on" (click)="st.setInd(c.k)">
-          <span class="cmp__k">{{ T.ind[c.k] }}</span>
+          <span class="cmp__k">{{ st.indName(c.k) }}</span>
           <span class="sw" [style.background]="c.color"></span>
           <span class="mono">{{ c.abs }}</span>
           <span class="mono cmp__v">{{ c.p }}</span>
@@ -36,7 +36,7 @@
     <div class="cmp">
       @for (c of u.cmp; track c.k) {
         <button type="button" class="cmp__row" [class.is-active]="c.on" [attr.aria-pressed]="c.on" (click)="st.setInd(c.k)">
-          <span class="cmp__k">{{ T.ind[c.k] }}</span>
+          <span class="cmp__k">{{ st.indName(c.k) }}</span>
           @if (c.a) {
             <span class="sw" [style.background]="c.color"></span><span>{{ c.cls }}</span><span class="mono cmp__v">{{ c.eqrs }}</span>
           } @else {

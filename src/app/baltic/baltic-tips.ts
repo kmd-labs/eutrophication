@@ -32,7 +32,7 @@ export interface TipCtx { i18n: I18nService; st: BalticStateService; data: Balti
 /** Tooltip/pin HTML; `rows: false` gives the header only. */
 export function basinTip({ i18n, st: s, data: d }: TipCtx, b: string, rows = true) {
   const T = i18n.t(), i = s.yi(), n = s.ind(), c = s.comp();
-  return tipHtml(T.basins[b], [`${T.indLong[n]} · ${T.comp[c].toLowerCase()} · ${d.YEARS[i]}`], !rows ? [] : [
+  return tipHtml(T.basins[b], [`${s.indLongName(n)} · ${T.comp[c].toLowerCase()} · ${d.YEARS[i]}`], !rows ? [] : [
     { i: 'value', l: T.bfields.value, v: `${s.fmtT(d.val(n, c, b, i))} ${T.tpy}` },
     { i: 'ref', l: T.bfields.ref, v: `${s.fmtT(d.refMean(n, c, b))} ${T.tpy}` },
     { i: 'chg', l: T.bfields.chg, v: s.fmtP(d.pct(n, c, b, i)) },
@@ -41,7 +41,7 @@ export function basinTip({ i18n, st: s, data: d }: TipCtx, b: string, rows = tru
 export function unitTip({ i18n, st: s }: TipCtx, u: any, rows = true) {
   const T = i18n.t();
   if (u.gap) return tipHtml(T.gapTitle, [T.gapNote], []);
-  const sub = [`${u.id} · ${(T.countries as any)[u.c] || u.c} · ${u.b}`, `${T.indLong[s.ind()]} · ${T.assess}`];
+  const sub = [`${u.id} · ${(T.countries as any)[u.c] || u.c} · ${u.b}`, `${s.indLongName(s.ind())} · ${T.assess}`];
   return tipHtml(u.n, u.a ? sub : [...sub, T.notAssessed], !u.a || !rows ? [] : [
     { i: 'eqrs', l: 'EQRS', v: `${s.fmt(u.eqrs)} · ${(T.classes as any)[u.k]}`, sw: s.scales().cls[u.k] },
     { i: 'er', l: 'ER', v: s.fmt(u.er) },

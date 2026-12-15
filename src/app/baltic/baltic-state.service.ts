@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import * as d3 from 'd3';
-import { ThemeService } from '@kmd/design-system';
+import { BreakpointService, ThemeService } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
 import { BalticDataService, Comp, Nut } from './baltic-data.service';
 
@@ -38,6 +38,7 @@ const store = {
 export class BalticStateService {
   private readonly i18n = inject(I18nService);
   private readonly theme = inject(ThemeService);
+  private readonly bp = inject(BreakpointService);
   readonly data = inject(BalticDataService);
 
   readonly view = signal<View>((VIEWS as string[]).includes(store.get('view') ?? '') ? (store.get('view') as View) : 'inputs');
@@ -70,6 +71,12 @@ export class BalticStateService {
   readonly viewChanged = signal(false);
 
   readonly isInputs = computed(() => this.view() === 'inputs');
+  /** Status views on mobile show the element symbols (N / P) instead of the full indicator names. */
+  readonly useShortInd = computed(() => !this.isInputs() && this.bp.mobile());
+  /** Indicator name for visible text: "N"/"P" on mobile status views, otherwise "Nitrogen"/"Phosphorus". */
+  indName(k: Nut): string { const T = this.i18n.t(); return this.useShortInd() ? T.indShort[k] : T.ind[k]; }
+  /** Long indicator name ("Total nitrogen") for visible text: "N"/"P" on mobile status views. */
+  indLongName(k: Nut): string { const T = this.i18n.t(); return this.useShortInd() ? T.indShort[k] : T.indLong[k]; }
 
   readonly scales = computed(() => {
     const th = THEMES[this.theme.mode()];

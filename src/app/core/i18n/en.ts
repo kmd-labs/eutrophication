@@ -25,6 +25,10 @@ export const EN: Dict = {
     N: 'Total nitrogen',
     P: 'Total phosphorus'
   },
+  indShort: {
+    N: 'N',
+    P: 'P'
+  },
   indLabel: 'Indicator',
   reset: 'Re-centre map',
   slider: 'Year',

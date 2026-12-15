@@ -24,6 +24,8 @@ export interface Dict {
   appName: string;
   ind: { N: string; P: string };
   indLong: { N: string; P: string };
+  /** Element symbols, shown instead of the full names on mobile status views. */
+  indShort: { N: string; P: string };
   indLabel: string;
   reset: string;
   slider: string;

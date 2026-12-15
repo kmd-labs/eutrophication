@@ -25,6 +25,10 @@ export const PL: Dict = {
     N: 'Azot całkowity',
     P: 'Fosfor całkowity'
   },
+  indShort: {
+    N: 'N',
+    P: 'P'
+  },
   indLabel: 'Wskaźnik',
   reset: 'Wyśrodkuj mapę',
   slider: 'Rok',
