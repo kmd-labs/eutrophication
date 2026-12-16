@@ -6,7 +6,6 @@ import { BalticDataService, Comp, Nut } from './baltic-data.service';
 
 export type View = 'inputs' | 'eqrs' | 'er';
 export type Scope = 'all' | 'os' | 'coast';
-export const VIEWS: View[] = ['inputs', 'eqrs', 'er'];
 export const CLASSES = ['High', 'Good', 'Moderate', 'Poor', 'Bad'];
 
 // Palettes expressed as design-system colour tokens (`--color-<token>`), resolved at runtime so they follow the active theme.
@@ -41,7 +40,7 @@ export class BalticStateService {
   private readonly bp = inject(BreakpointService);
   readonly data = inject(BalticDataService);
 
-  readonly view = signal<View>((VIEWS as string[]).includes(store.get('view') ?? '') ? (store.get('view') as View) : 'inputs');
+  readonly view = signal<View>('inputs');
   readonly ind = signal<Nut>(store.get('ind') === 'P' ? 'P' : 'N');
   readonly comp = signal<Comp>('norm');
   readonly scope = signal<Scope>('all');
@@ -103,7 +102,6 @@ export class BalticStateService {
   setView(v: View) {
     if (v === this.view()) return;
     this.view.set(v);
-    store.set('view', v);
     this.clearSelection();
   }
   setInd(k: Nut) {

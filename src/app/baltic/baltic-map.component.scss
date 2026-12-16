@@ -45,8 +45,8 @@ app-baltic-map {
     b { font-weight: font-weight("semibold"); color: color("text-bright"); }
     span { font-size: font-size("xs"); color: color("text-dim"); } }
   &__divider { height: 1px; background: color("line"); flex: none; }
-  &__rows { display: flex; flex-direction: column; padding: 4px 12px 5px; }
-  &__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 0;
+  &__rows { display: flex; flex-direction: column; padding: 4px 0 5px; }
+  &__row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 4px 12px; // side padding on the row so its separator spans the full width like the divider
     & + & { border-top: 1px solid color("line"); } }
   &__label { display: inline-flex; align-items: center; gap: 6px; font-size: font-size("xs"); color: color("text-dim"); white-space: nowrap; }
   &__icon { flex-shrink: 0; }
@@ -55,3 +55,8 @@ app-baltic-map {
   &__sw { width: 8px; height: 8px; border-radius: 50%; flex: none; }
 }
 .map-tip__head { padding-right: 32px; }
+// .map-tip pads itself; drop the tooltip's own padding so the divider and row lines reach the edges (closable tooltips already do this)
+.ui-tooltip:has(> .ui-tooltip__content > .map-tip, > .ui-tooltip__content > .chart-tip) { padding: 0; }
+// timeline chart: fixed width so the box doesn't resize as the values change while scrubbing (tooltip caps at 260px)
+.ui-tooltip:has(> .ui-tooltip__content > .chart-tip) { width: 260px; } // the DS max-width still caps it on narrow screens
+.chart-tip .map-tip__val { white-space: nowrap; }

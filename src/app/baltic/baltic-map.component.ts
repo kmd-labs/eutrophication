@@ -254,7 +254,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   private pinAt(ev: MouseEvent) {
     this.pinPt = this.zt.invert(d3.pointer(ev, this.svg.node()));
     const top = 74, dock = document.querySelector('.dock-wrap')?.getBoundingClientRect().top ?? innerHeight;
-    const to: [number, number] = [innerWidth / 2, top + 0.35 * (dock - top)];
+    const to: [number, number] = [this.host.clientWidth / 2, top + 0.35 * (dock - top)];
     this.st.pin.set({ x: ev.clientX, y: ev.clientY });
     this.svg.transition().duration(this.reduce ? 0 : 600).call(this.zoom.translateTo as any, this.pinPt[0], this.pinPt[1], to);
   }
@@ -265,8 +265,10 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
     this.st.unit.set(id); this.st.basin.set(null); this.pinAt(ev);
   }
   // ── layout ──
+  // the host box, not innerWidth/innerHeight: on Android Chrome 100vh exceeds innerHeight while the URL bar shows, which skewed the canvas against the SVG
+  private size(): [number, number] { return [this.host.clientWidth, this.host.clientHeight]; }
   private layout() {
-    const W = innerWidth, H = innerHeight;
+    const [W, H] = this.size();
     const dock = document.querySelector('.dock-wrap');
     const dockH = dock ? dock.getBoundingClientRect().height : 160;
     document.documentElement.style.setProperty('--dock-h', dockH + 32 + 'px');
@@ -296,7 +298,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   // refit (e.g. a layer changes the extent) while keeping the current view on screen
   private relayoutKeepView() {
     if (!this.ready()) return;
-    const W = innerWidth, H = innerHeight, zt = this.zt;
+    const [W, H] = this.size(), zt = this.zt;
     if (Math.abs(zt.k - 1) < 1e-6 && Math.abs(zt.x) < 0.5 && Math.abs(zt.y) < 0.5) { this.layout(); return; }
     const c = this.projection.invert!(zt.invert([W / 2, H / 2]))!, eff = this.projection.scale() * zt.k;
     this.layout();
@@ -324,7 +326,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   private applyLOD() {
     if (!this.FULL || !this.unitSel) return;
     const zt = this.zt, detail = zt.k >= LOD_K;
-    const [vx0, vy0] = zt.invert([0, 0]), [vx1, vy1] = zt.invert([innerWidth, innerHeight]);
+    const [vx0, vy0] = zt.invert([0, 0]), [vx1, vy1] = zt.invert(this.size());
     const vis = (b: any) => b && b[1][0] >= vx0 && b[0][0] <= vx1 && b[1][1] >= vy0 && b[0][1] <= vy1;
     const swap = (sel: d3.Selection<any, any, any, any>, cache: Map<string, string>, get: (id: string) => any) => {
       const self = this;
@@ -450,7 +452,7 @@ export class BalticMapComponent implements AfterViewInit, OnDestroy {
   private buildHoverRivers(id: number) { const p = new Path2D(); this.RIV!.forEach(rc => p.addPath(this.riverPath(rc, id))); return p; }
   private scheduleDraw() { if (this.drawQueued) return; this.drawQueued = true; requestAnimationFrame(() => { this.drawQueued = false; this.draw(); }); }
   private draw() {
-    const { cv, ctx, zt } = this, W = innerWidth, H = innerHeight, dpr = devicePixelRatio || 1;
+    const { cv, ctx, zt } = this, [W, H] = this.size(), dpr = devicePixelRatio || 1;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
     ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
     const P2 = this.P2;
