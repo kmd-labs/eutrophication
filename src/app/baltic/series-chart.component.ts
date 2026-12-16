@@ -1,11 +1,8 @@
 import { Component, ElementRef, OnDestroy, afterNextRender, effect, inject, input, untracked, viewChild } from '@angular/core';
 import * as d3 from 'd3';
-import { DomSanitizer } from '@angular/platform-browser';
-import { TooltipService } from '@kmd/design-system';
 import { I18nService } from '../core/i18n/i18n.service';
 import { BalticDataService, INDS, REF } from './baltic-data.service';
 import { BalticStateService } from './baltic-state.service';
-import { tipHtml } from './baltic-tips';
 
 /** Baltic series line chart with reference band, current-year marker and hover crosshair. */
 @Component({
@@ -28,23 +25,19 @@ export class SeriesChartComponent implements OnDestroy {
   readonly height = input(140);
   /** Plot N and P together as % vs the reference period: the selected one green (N) or blue (P), the other grey. */
   readonly compare = input(false);
-  /** Hover/tap popup with the year's values; the dock timeline turns it off. */
-  readonly popup = input(true);
 
   private readonly svgRef = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   readonly i18n = inject(I18nService);
   readonly data = inject(BalticDataService);
   readonly st = inject(BalticStateService);
-  private readonly tip = inject(TooltipService);
-  private readonly san = inject(DomSanitizer);
   private ro?: ResizeObserver;
   private width = 0;
   private scrubbing = false;
 
   constructor() {
     effect(() => {
-      this.nut(); this.comp(); this.basin(); this.height(); this.compare(); this.popup(); this.st.yi(); this.i18n.lang(); this.st.scales();
+      this.nut(); this.comp(); this.basin(); this.height(); this.compare(); this.st.yi(); this.i18n.lang(); this.st.scales();
       untracked(() => this.draw());
     });
     afterNextRender(() => {
@@ -59,7 +52,7 @@ export class SeriesChartComponent implements OnDestroy {
     const yi = this.st.yi(), to = ({ ArrowLeft: yi - 1, ArrowDown: yi - 1, ArrowRight: yi + 1, ArrowUp: yi + 1, Home: 0, End: this.data.NY - 1 } as Record<string, number>)[e.key];
     if (to !== undefined) { e.preventDefault(); this.st.setYear(to); }
   }
-  ngOnDestroy() { this.ro?.disconnect(); this.tip.hide(); }
+  ngOnDestroy() { this.ro?.disconnect(); }
 
   private draw() {
     const { YEARS, NY, INPUTS } = this.data;
@@ -102,30 +95,21 @@ export class SeriesChartComponent implements OnDestroy {
     hov.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--color-line-strong)');
     hov.append('circle').attr('r', 4).attr('fill', 'var(--color-text-desc)').attr('stroke', 'var(--color-panel-bg-solid)').attr('stroke-width', 2);
     const idx = (ev: MouseEvent) => Math.max(0, Math.min(NY - 1, Math.round(x.invert(d3.pointer(ev)[0]) - YEARS[0])));
-    // crosshair + tooltip for year index i; touch has no mouseleave to dismiss it, so it gets the close button
-    const peek = (i: number, ev: PointerEvent | MouseEvent, touch = false) => {
-      hov.style('display', null);
-      hov.select('line').attr('x1', x(YEARS[i])).attr('x2', x(YEARS[i]));
-      hov.select('circle').attr('cx', x(YEARS[i])).attr('cy', y(data[i]));
-      if (!this.popup()) return;
-      const chg = (k: string) => st.fmtP(this.data.pct(k, comp, b, i)), col: Record<string, string> = { N: 'var(--color-success)', P: 'var(--color-info)' };
-      const html = tipHtml(`${YEARS[i]} · ${T.basins[b]}`, [(T.comp as any)[comp], ...(cmp ? [`% ${T.vsRef}`] : [])], cmp
-        ? INDS.map(k => ({ i: 'value', l: T.ind[k as keyof typeof T.ind], v: `${st.fmtT(tons(k)[i])} ${T.tpy} · ${chg(k)}`, sw: col[k] }))
-        : [{ i: 'value', l: T.bfields.value, v: `${st.fmtT(data[i])} ${T.tpy}` }, { i: 'chg', l: T.vsRef, v: chg(nut) }]);
-      this.tip.show('', ev.clientX, ev.clientY - 16, 'top', 0, { html: this.san.bypassSecurityTrustHtml(`<div class="chart-tip">${html}</div>`), interactive: touch, closable: touch }); // html comes from tipHtml, which escapes all data
-    };
     s.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent').style('cursor', 'pointer')
-      // pointer events, not mouse: a tap's emulated mousemove would re-show the tip without its touch auto-hide
-      .on('pointermove', (ev: PointerEvent) => { if (ev.pointerType === 'mouse') peek(idx(ev), ev); })
-      .on('pointerleave', (ev: PointerEvent) => { if (ev.pointerType === 'mouse') { hov.style('display', 'none'); this.tip.hide(); } });
+      .on('mousemove', (ev: MouseEvent) => {
+        const i = idx(ev);
+        hov.style('display', null);
+        hov.select('line').attr('x1', x(YEARS[i])).attr('x2', x(YEARS[i]));
+        hov.select('circle').attr('cx', x(YEARS[i])).attr('cy', y(data[i]));
+      })
+      .on('mouseleave', () => hov.style('display', 'none'));
     // scrub: handlers sit on the <svg>, which survives the redraw each year change, so pointer capture holds through the drag
     s.on('pointerdown', (ev: PointerEvent) => {
       if (ev.button !== 0) return;
       (ev.currentTarget as SVGSVGElement).setPointerCapture(ev.pointerId);
-      this.scrubbing = true; if (ev.pointerType === 'mouse') this.tip.hide(); else peek(idx(ev), ev, true);
-      st.setYear(idx(ev));
+      this.scrubbing = true; st.setYear(idx(ev));
     })
-      .on('pointermove', (ev: PointerEvent) => { if (!this.scrubbing) return; if (ev.pointerType !== 'mouse') peek(idx(ev), ev, true); st.setYear(idx(ev)); })
+      .on('pointermove', (ev: PointerEvent) => { if (this.scrubbing) st.setYear(idx(ev)); })
       .on('pointerup pointercancel', () => { this.scrubbing = false; });
   }
 }
