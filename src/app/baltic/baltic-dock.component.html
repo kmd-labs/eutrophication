@@ -14,7 +14,7 @@
         <span class="dock__chart-title">{{ T.distInputs }} · {{ T.ind[st.ind()] }} · {{ T.comp[st.comp()].toLowerCase() }}</span>
         <span><span class="dock__kpi">{{ k.value }}</span> <span class="dock__kpi-label">{{ k.label }}</span></span>
       </div>
-      <app-series-chart [nut]="st.ind()" [comp]="st.comp()" basin="BAS" [height]="104" [compare]="true" [popup]="false"></app-series-chart>
+      <app-series-chart [nut]="st.ind()" [comp]="st.comp()" basin="BAS" [height]="104" [compare]="true"></app-series-chart>
     </div>
   } @else {
     <div class="dock__note">{{ T.holasNote }}</div>
