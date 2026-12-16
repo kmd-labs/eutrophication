@@ -28,6 +28,8 @@ export class SeriesChartComponent implements OnDestroy {
   readonly height = input(140);
   /** Plot N and P together as % vs the reference period: the selected one green (N) or blue (P), the other grey. */
   readonly compare = input(false);
+  /** Hover/tap popup with the year's values; the dock timeline turns it off. */
+  readonly popup = input(true);
 
   private readonly svgRef = viewChild.required<ElementRef<SVGSVGElement>>('svg');
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -42,7 +44,7 @@ export class SeriesChartComponent implements OnDestroy {
 
   constructor() {
     effect(() => {
-      this.nut(); this.comp(); this.basin(); this.height(); this.compare(); this.st.yi(); this.i18n.lang(); this.st.scales();
+      this.nut(); this.comp(); this.basin(); this.height(); this.compare(); this.popup(); this.st.yi(); this.i18n.lang(); this.st.scales();
       untracked(() => this.draw());
     });
     afterNextRender(() => {
@@ -105,6 +107,7 @@ export class SeriesChartComponent implements OnDestroy {
       hov.style('display', null);
       hov.select('line').attr('x1', x(YEARS[i])).attr('x2', x(YEARS[i]));
       hov.select('circle').attr('cx', x(YEARS[i])).attr('cy', y(data[i]));
+      if (!this.popup()) return;
       const chg = (k: string) => st.fmtP(this.data.pct(k, comp, b, i)), col: Record<string, string> = { N: 'var(--color-success)', P: 'var(--color-info)' };
       const html = tipHtml(`${YEARS[i]} · ${T.basins[b]}`, [(T.comp as any)[comp], ...(cmp ? [`% ${T.vsRef}`] : [])], cmp
         ? INDS.map(k => ({ i: 'value', l: T.ind[k as keyof typeof T.ind], v: `${st.fmtT(tons(k)[i])} ${T.tpy} · ${chg(k)}`, sw: col[k] }))
