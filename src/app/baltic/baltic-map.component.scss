@@ -58,4 +58,5 @@ app-baltic-map {
 // .map-tip pads itself; drop the tooltip's own padding so the divider and row lines reach the edges (closable tooltips already do this)
 .ui-tooltip:has(> .ui-tooltip__content > .map-tip, > .ui-tooltip__content > .chart-tip) { padding: 0; }
 // timeline chart: fixed width so the box doesn't resize as the values change while scrubbing (tooltip caps at 260px)
-.chart-tip .map-tip { width: 240px; }
+.ui-tooltip:has(> .ui-tooltip__content > .chart-tip) { width: 260px; } // the DS max-width still caps it on narrow screens
+.chart-tip .map-tip__val { white-space: nowrap; }
