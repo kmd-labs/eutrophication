@@ -100,7 +100,7 @@ export class SeriesChartComponent implements OnDestroy {
     hov.append('line').attr('y1', m.t).attr('y2', H - m.b).attr('stroke', 'var(--color-line-strong)');
     hov.append('circle').attr('r', 4).attr('fill', 'var(--color-text-desc)').attr('stroke', 'var(--color-panel-bg-solid)').attr('stroke-width', 2);
     const idx = (ev: MouseEvent) => Math.max(0, Math.min(NY - 1, Math.round(x.invert(d3.pointer(ev)[0]) - YEARS[0])));
-    // crosshair + tooltip for year index i; touch auto-hides the tip (nothing else dismisses it)
+    // crosshair + tooltip for year index i; touch has no mouseleave to dismiss it, so it gets the close button
     const peek = (i: number, ev: PointerEvent | MouseEvent, touch = false) => {
       hov.style('display', null);
       hov.select('line').attr('x1', x(YEARS[i])).attr('x2', x(YEARS[i]));
@@ -109,7 +109,7 @@ export class SeriesChartComponent implements OnDestroy {
       const html = tipHtml(`${YEARS[i]} · ${T.basins[b]}`, [(T.comp as any)[comp], ...(cmp ? [`% ${T.vsRef}`] : [])], cmp
         ? INDS.map(k => ({ i: 'value', l: T.ind[k as keyof typeof T.ind], v: `${st.fmtT(tons(k)[i])} ${T.tpy} · ${chg(k)}`, sw: col[k] }))
         : [{ i: 'value', l: T.bfields.value, v: `${st.fmtT(data[i])} ${T.tpy}` }, { i: 'chg', l: T.vsRef, v: chg(nut) }]);
-      this.tip.show('', ev.clientX, ev.clientY - 16, 'top', touch ? 2500 : 0, { html: this.san.bypassSecurityTrustHtml(html) }); // html comes from tipHtml, which escapes all data
+      this.tip.show('', ev.clientX, ev.clientY - 16, 'top', 0, { html: this.san.bypassSecurityTrustHtml(`<div class="chart-tip">${html}</div>`), interactive: touch, closable: touch }); // html comes from tipHtml, which escapes all data
     };
     s.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', m.t).attr('height', H - m.t - m.b).attr('fill', 'transparent').style('cursor', 'pointer')
       // pointer events, not mouse: a tap's emulated mousemove would re-show the tip without its touch auto-hide
